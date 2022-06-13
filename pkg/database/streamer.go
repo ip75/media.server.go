@@ -1,8 +1,8 @@
 package database
 
 import (
-	pb "github.com/ip75/goswami.ru/api/proto"
-	"github.com/ip75/goswami.ru/pkg/database/schema"
+	pb "gitlab.com/bvgm/media-server/api/proto"
+	"gitlab.com/bvgm/media-server/pkg/database/schema"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 

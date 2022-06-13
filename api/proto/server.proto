@@ -10,8 +10,12 @@ import "google/protobuf/wrappers.proto";
 
 service MediaService {
     rpc GetMediaListByFilter(MediaFilter) returns (stream MediaItem) {}
-    rpc GetCollections(google.protobuf.UInt64Value) returns (stream Collection) {}
-    rpc GetCollectionMedia(google.protobuf.UInt64Value) returns (stream MediaItem) {}
+    rpc GetCollections(ID) returns (stream Collection) {}
+    rpc GetCollectionMedia(ID) returns (stream MediaItem) {}
+}
+
+message ID {
+    uint64 ID = 1;
 }
 
 message Collection {
@@ -163,7 +167,7 @@ message Tag {
 service UserService {
     rpc LogIn(Credentials) returns (Token) {}
     rpc RegisterUser(User) returns (User) {}
-    rpc AddMediaToHistory(google.protobuf.UInt64Value) returns (google.protobuf.BoolValue) {}
+    rpc AddMediaToHistory(ID) returns (google.protobuf.BoolValue) {}
     rpc GetUserHistory(Token) returns (stream MediaItem) {}
     rpc DeleteUser(User) returns (google.protobuf.BoolValue) {}
 }
@@ -196,19 +200,5 @@ message Credentials {
 message Token {
     bytes token = 1;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 

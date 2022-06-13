@@ -1,8 +1,8 @@
 package database
 
 import (
-	"github.com/ip75/goswami.ru/pkg/database/schema"
 	log "github.com/sirupsen/logrus"
+	"gitlab.com/bvgm/media-server/pkg/database/schema"
 
 	"github.com/jmoiron/sqlx"
 	_ "github.com/lib/pq"

@@ -24,8 +24,8 @@ const _ = grpc.SupportPackageIsVersion7
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type MediaServiceClient interface {
 	GetMediaListByFilter(ctx context.Context, in *MediaFilter, opts ...grpc.CallOption) (MediaService_GetMediaListByFilterClient, error)
-	GetCollections(ctx context.Context, in *wrapperspb.UInt64Value, opts ...grpc.CallOption) (MediaService_GetCollectionsClient, error)
-	GetCollectionMedia(ctx context.Context, in *wrapperspb.UInt64Value, opts ...grpc.CallOption) (MediaService_GetCollectionMediaClient, error)
+	GetCollections(ctx context.Context, in *ID, opts ...grpc.CallOption) (MediaService_GetCollectionsClient, error)
+	GetCollectionMedia(ctx context.Context, in *ID, opts ...grpc.CallOption) (MediaService_GetCollectionMediaClient, error)
 }
 
 type mediaServiceClient struct {
@@ -68,7 +68,7 @@ func (x *mediaServiceGetMediaListByFilterClient) Recv() (*MediaItem, error) {
 	return m, nil
 }
 
-func (c *mediaServiceClient) GetCollections(ctx context.Context, in *wrapperspb.UInt64Value, opts ...grpc.CallOption) (MediaService_GetCollectionsClient, error) {
+func (c *mediaServiceClient) GetCollections(ctx context.Context, in *ID, opts ...grpc.CallOption) (MediaService_GetCollectionsClient, error) {
 	stream, err := c.cc.NewStream(ctx, &MediaService_ServiceDesc.Streams[1], "/media.MediaService/GetCollections", opts...)
 	if err != nil {
 		return nil, err
@@ -100,7 +100,7 @@ func (x *mediaServiceGetCollectionsClient) Recv() (*Collection, error) {
 	return m, nil
 }
 
-func (c *mediaServiceClient) GetCollectionMedia(ctx context.Context, in *wrapperspb.UInt64Value, opts ...grpc.CallOption) (MediaService_GetCollectionMediaClient, error) {
+func (c *mediaServiceClient) GetCollectionMedia(ctx context.Context, in *ID, opts ...grpc.CallOption) (MediaService_GetCollectionMediaClient, error) {
 	stream, err := c.cc.NewStream(ctx, &MediaService_ServiceDesc.Streams[2], "/media.MediaService/GetCollectionMedia", opts...)
 	if err != nil {
 		return nil, err
@@ -137,8 +137,8 @@ func (x *mediaServiceGetCollectionMediaClient) Recv() (*MediaItem, error) {
 // for forward compatibility
 type MediaServiceServer interface {
 	GetMediaListByFilter(*MediaFilter, MediaService_GetMediaListByFilterServer) error
-	GetCollections(*wrapperspb.UInt64Value, MediaService_GetCollectionsServer) error
-	GetCollectionMedia(*wrapperspb.UInt64Value, MediaService_GetCollectionMediaServer) error
+	GetCollections(*ID, MediaService_GetCollectionsServer) error
+	GetCollectionMedia(*ID, MediaService_GetCollectionMediaServer) error
 	mustEmbedUnimplementedMediaServiceServer()
 }
 
@@ -149,10 +149,10 @@ type UnimplementedMediaServiceServer struct {
 func (UnimplementedMediaServiceServer) GetMediaListByFilter(*MediaFilter, MediaService_GetMediaListByFilterServer) error {
 	return status.Errorf(codes.Unimplemented, "method GetMediaListByFilter not implemented")
 }
-func (UnimplementedMediaServiceServer) GetCollections(*wrapperspb.UInt64Value, MediaService_GetCollectionsServer) error {
+func (UnimplementedMediaServiceServer) GetCollections(*ID, MediaService_GetCollectionsServer) error {
 	return status.Errorf(codes.Unimplemented, "method GetCollections not implemented")
 }
-func (UnimplementedMediaServiceServer) GetCollectionMedia(*wrapperspb.UInt64Value, MediaService_GetCollectionMediaServer) error {
+func (UnimplementedMediaServiceServer) GetCollectionMedia(*ID, MediaService_GetCollectionMediaServer) error {
 	return status.Errorf(codes.Unimplemented, "method GetCollectionMedia not implemented")
 }
 func (UnimplementedMediaServiceServer) mustEmbedUnimplementedMediaServiceServer() {}
@@ -190,7 +190,7 @@ func (x *mediaServiceGetMediaListByFilterServer) Send(m *MediaItem) error {
 }
 
 func _MediaService_GetCollections_Handler(srv interface{}, stream grpc.ServerStream) error {
-	m := new(wrapperspb.UInt64Value)
+	m := new(ID)
 	if err := stream.RecvMsg(m); err != nil {
 		return err
 	}
@@ -211,7 +211,7 @@ func (x *mediaServiceGetCollectionsServer) Send(m *Collection) error {
 }
 
 func _MediaService_GetCollectionMedia_Handler(srv interface{}, stream grpc.ServerStream) error {
-	m := new(wrapperspb.UInt64Value)
+	m := new(ID)
 	if err := stream.RecvMsg(m); err != nil {
 		return err
 	}
@@ -264,7 +264,7 @@ var MediaService_ServiceDesc = grpc.ServiceDesc{
 type UserServiceClient interface {
 	LogIn(ctx context.Context, in *Credentials, opts ...grpc.CallOption) (*Token, error)
 	RegisterUser(ctx context.Context, in *User, opts ...grpc.CallOption) (*User, error)
-	AddMediaToHistory(ctx context.Context, in *wrapperspb.UInt64Value, opts ...grpc.CallOption) (*wrapperspb.BoolValue, error)
+	AddMediaToHistory(ctx context.Context, in *ID, opts ...grpc.CallOption) (*wrapperspb.BoolValue, error)
 	GetUserHistory(ctx context.Context, in *Token, opts ...grpc.CallOption) (UserService_GetUserHistoryClient, error)
 	DeleteUser(ctx context.Context, in *User, opts ...grpc.CallOption) (*wrapperspb.BoolValue, error)
 }
@@ -295,7 +295,7 @@ func (c *userServiceClient) RegisterUser(ctx context.Context, in *User, opts ...
 	return out, nil
 }
 
-func (c *userServiceClient) AddMediaToHistory(ctx context.Context, in *wrapperspb.UInt64Value, opts ...grpc.CallOption) (*wrapperspb.BoolValue, error) {
+func (c *userServiceClient) AddMediaToHistory(ctx context.Context, in *ID, opts ...grpc.CallOption) (*wrapperspb.BoolValue, error) {
 	out := new(wrapperspb.BoolValue)
 	err := c.cc.Invoke(ctx, "/media.UserService/AddMediaToHistory", in, out, opts...)
 	if err != nil {
@@ -351,7 +351,7 @@ func (c *userServiceClient) DeleteUser(ctx context.Context, in *User, opts ...gr
 type UserServiceServer interface {
 	LogIn(context.Context, *Credentials) (*Token, error)
 	RegisterUser(context.Context, *User) (*User, error)
-	AddMediaToHistory(context.Context, *wrapperspb.UInt64Value) (*wrapperspb.BoolValue, error)
+	AddMediaToHistory(context.Context, *ID) (*wrapperspb.BoolValue, error)
 	GetUserHistory(*Token, UserService_GetUserHistoryServer) error
 	DeleteUser(context.Context, *User) (*wrapperspb.BoolValue, error)
 	mustEmbedUnimplementedUserServiceServer()
@@ -367,7 +367,7 @@ func (UnimplementedUserServiceServer) LogIn(context.Context, *Credentials) (*Tok
 func (UnimplementedUserServiceServer) RegisterUser(context.Context, *User) (*User, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RegisterUser not implemented")
 }
-func (UnimplementedUserServiceServer) AddMediaToHistory(context.Context, *wrapperspb.UInt64Value) (*wrapperspb.BoolValue, error) {
+func (UnimplementedUserServiceServer) AddMediaToHistory(context.Context, *ID) (*wrapperspb.BoolValue, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method AddMediaToHistory not implemented")
 }
 func (UnimplementedUserServiceServer) GetUserHistory(*Token, UserService_GetUserHistoryServer) error {
@@ -426,7 +426,7 @@ func _UserService_RegisterUser_Handler(srv interface{}, ctx context.Context, dec
 }
 
 func _UserService_AddMediaToHistory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(wrapperspb.UInt64Value)
+	in := new(ID)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -438,7 +438,7 @@ func _UserService_AddMediaToHistory_Handler(srv interface{}, ctx context.Context
 		FullMethod: "/media.UserService/AddMediaToHistory",
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(UserServiceServer).AddMediaToHistory(ctx, req.(*wrapperspb.UInt64Value))
+		return srv.(UserServiceServer).AddMediaToHistory(ctx, req.(*ID))
 	}
 	return interceptor(ctx, in, info, handler)
 }

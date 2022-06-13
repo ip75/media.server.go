@@ -1,10 +1,9 @@
 package services
 
 import (
-	pb "github.com/ip75/goswami.ru/api/proto"
-	"github.com/ip75/goswami.ru/pkg/database"
 	log "github.com/sirupsen/logrus"
-	"google.golang.org/protobuf/types/known/wrapperspb"
+	pb "gitlab.com/bvgm/media-server/api/proto"
+	"gitlab.com/bvgm/media-server/pkg/database"
 )
 
 type mediaServer struct {
@@ -22,15 +21,15 @@ func (m mediaServer) GetMediaListByFilter(filter *pb.MediaFilter, stream pb.Medi
 	return nil
 }
 
-func (m mediaServer) GetCollectionMedia(collectionID *wrapperspb.UInt64Value, stream pb.MediaService_GetCollectionMediaServer) error {
+func (m mediaServer) GetCollectionMedia(collectionID *pb.ID, stream pb.MediaService_GetCollectionMediaServer) error {
 	log.Info("Get media list of specified collection")
 	return nil
 }
 
-func (m mediaServer) GetCollections(collectionID *wrapperspb.UInt64Value, stream pb.MediaService_GetCollectionsServer) error {
-	log.Info("Get collection list by ID: ", collectionID.Value)
+func (m mediaServer) GetCollections(collectionID *pb.ID, stream pb.MediaService_GetCollectionsServer) error {
+	log.Info("Get collection list by ID: ", collectionID.ID)
 
-	collections, err := m.mediaDatabase.GetCollections(collectionID.Value)
+	collections, err := m.mediaDatabase.GetCollections(collectionID.ID)
 	if err != nil {
 		log.Error("Get collection list by ID: ", err)
 		return err

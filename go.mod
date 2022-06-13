@@ -1,4 +1,4 @@
-module github.com/ip75/goswami.ru
+module gitlab.com/bvgm/media-server
 
 go 1.18
 

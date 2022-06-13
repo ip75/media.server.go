@@ -30,7 +30,7 @@ POSSIBILITY OF SUCH DAMAGE.
 */
 package main
 
-import "github.com/ip75/goswami.ru/app/cmd"
+import "gitlab.com/bvgm/media-server/app/cmd"
 
 func main() {
 	cmd.Execute()

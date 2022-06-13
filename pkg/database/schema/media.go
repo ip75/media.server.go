@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"time"
 
-	pb "github.com/ip75/goswami.ru/api/proto"
+	pb "gitlab.com/bvgm/media-server/api/proto"
 )
 
 type Collection struct {

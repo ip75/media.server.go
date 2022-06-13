@@ -3,11 +3,11 @@ package cmd
 import (
 	"net"
 
-	pb "github.com/ip75/goswami.ru/api/proto"
-	"github.com/ip75/goswami.ru/pkg/database"
-	"github.com/ip75/goswami.ru/pkg/services"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
+	pb "gitlab.com/bvgm/media-server/api/proto"
+	"gitlab.com/bvgm/media-server/pkg/database"
+	"gitlab.com/bvgm/media-server/pkg/services"
 	"google.golang.org/grpc"
 )
 

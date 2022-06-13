@@ -4,8 +4,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ip75/goswami.ru/pkg/database/schema"
 	log "github.com/sirupsen/logrus"
+	"gitlab.com/bvgm/media-server/pkg/database/schema"
 )
 
 type DictionaryCache struct {
