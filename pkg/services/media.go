@@ -18,11 +18,15 @@ func NewMediaServer(db *database.Database) *mediaServer {
 
 func (m mediaServer) GetMediaListByFilter(filter *pb.MediaFilter, stream pb.MediaService_GetMediaListByFilterServer) error {
 	log.Info("Get media list by filter")
+
+	// use http.ServFile to return stream to user application
+	// https://golang.hotexamples.com/examples/http/-/ServeFile/golang-servefile-function-examples.html
 	return nil
 }
 
 func (m mediaServer) GetCollectionMedia(collectionID *pb.ID, stream pb.MediaService_GetCollectionMediaServer) error {
 	log.Info("Get media list of specified collection")
+
 	return nil
 }
 

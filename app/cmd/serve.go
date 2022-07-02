@@ -6,6 +6,7 @@ import (
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 	pb "gitlab.com/bvgm/media-server/api/proto"
+	"gitlab.com/bvgm/media-server/internal/env"
 	"gitlab.com/bvgm/media-server/pkg/database"
 	"gitlab.com/bvgm/media-server/pkg/services"
 	"google.golang.org/grpc"
@@ -44,7 +45,7 @@ func init() {
 func launchServer() {
 
 	// get configuration from config file
-	config := GetConfig()
+	config := env.GetConfig()
 	lis, err := net.Listen("tcp", config.General.Listen)
 	if err != nil {
 		log.Fatalf("failed to listen: %v", err)

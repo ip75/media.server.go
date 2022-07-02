@@ -36,6 +36,7 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
+	"gitlab.com/bvgm/media-server/internal/env"
 )
 
 // rootCmd represents the base command when called without any subcommands
@@ -100,7 +101,7 @@ func initConfig() {
 		fmt.Fprintln(os.Stderr, "Using config file: ", viper.ConfigFileUsed())
 	}
 
-	err := viper.Unmarshal(GetConfig())
+	err := viper.Unmarshal(env.GetConfig())
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "unable to initialize config, ", err)
 	}
