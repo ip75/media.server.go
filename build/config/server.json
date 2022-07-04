@@ -2,7 +2,9 @@
 {
     "general": {
         "listen": ":30000",
-        "assets_path": "testing/assets/"
+        "assets_path": "testing/assets/",
+		"media_path": "/usr/www/media",
+        "streamer": ":40000"
     },
     "postgresql": {
         "dsn" : "postgres://www:www@10.108.3.1:5432/bvg?sslmode=disable",

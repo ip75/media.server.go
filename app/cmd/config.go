@@ -13,8 +13,10 @@ import (
 var configTemplate string = `
 {
     "general": {
-        "listen": ":30000"
-		"assets_path": "testing/assets"
+        "listen": ":30000",
+		"assets_path": "testing/assets",
+		"media_path": "/usr/www/media",
+        "streamer": ":40000"
     },
     "postgresql": {
         "dsn" : "postgres://www:www@localhost:5432/bvg?sslmode=disable",

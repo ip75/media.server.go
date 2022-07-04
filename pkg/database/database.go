@@ -58,3 +58,14 @@ func (d *Database) GetCollections(id uint64) ([]schema.Collection, error) {
 
 	return collections, err
 }
+
+func (d *Database) GetMediaItem(id uint64) (*schema.Media, error) {
+
+	var media schema.Media
+
+	err := d.db.Select(&media, "SELECT * FROM media WHERE id = $1", id)
+	if err != nil {
+		return nil, err
+	}
+	return &media, nil
+}

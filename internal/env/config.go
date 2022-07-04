@@ -5,6 +5,8 @@ type Config struct {
 	General struct {
 		Listen     string `mapstructure:"listen"`
 		AssetsPath string `mapstructure:"assets_path"`
+		MediaPath  string `mapstructure:"media_path"`
+		Streamer   string `mapstructure:"streamer"`
 	} `mapstructure:"general"`
 
 	PostgreSQL struct {
