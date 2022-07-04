@@ -14,7 +14,7 @@ func (db *Database) CollectionToStream(c *schema.Collection) (*pb.Collection, er
 	location := db.FindLocation(uint32(c.LocationID.Int32)).ToStream()
 
 	streamCollection := &pb.Collection{
-		ID:           uint64(c.ID.Int32),
+		ID:           uint64(c.ID),
 		ShortName:    c.ShortName.String,
 		FullName:     c.FullName.String,
 		Annotation:   c.Annotation.String,

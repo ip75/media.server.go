@@ -63,7 +63,7 @@ func (d *Database) GetMediaItem(id uint64) (*schema.Media, error) {
 
 	var media schema.Media
 
-	err := d.db.Select(&media, "SELECT * FROM media WHERE id = $1", id)
+	err := d.db.QueryRowx("SELECT * FROM media WHERE id = $1", id).StructScan(&media)
 	if err != nil {
 		return nil, err
 	}

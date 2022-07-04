@@ -2,13 +2,10 @@ package schema
 
 import (
 	"database/sql"
-	"time"
-
-	pb "gitlab.com/bvgm/media-server/api/proto"
 )
 
 type Collection struct {
-	ID          sql.NullInt32  `db:"id"`
+	ID          int32          `db:"id"`
 	ShortName   sql.NullString `db:"short_name"`
 	FullName    sql.NullString `db:"full_name"`
 	Annotation  sql.NullString `db:"annotation"`
@@ -32,8 +29,8 @@ type Collection struct {
 }
 
 type Media struct {
-	ID             sql.NullInt32  `db:"id"`
-	Type           pb.MediaType   `db:"type"`
+	ID             int32          `db:"id"`
+	Type           string         `db:"type"`
 	Title          sql.NullString `db:"title"`
 	Teaser         sql.NullString `db:"teaser"`
 	JiraRef        sql.NullString `db:"jira_ref"`
@@ -47,7 +44,7 @@ type Media struct {
 	AliasUrl       sql.NullString `db:"alias_url"`
 	LocationID     sql.NullString `db:"location_id"`
 	Visible        sql.NullBool   `db:"visible"`
-	Duration       time.Duration  `db:"duration"`
-	Size           uint64         `db:"size"`
-	Language       pb.Language    `db:"language"`
+	Duration       string         `db:"duration"` // will be pq.interval soon https://github.com/lib/pq/issues/78
+	Size           sql.NullInt64  `db:"size"`
+	Language       string         `db:"language"`
 }

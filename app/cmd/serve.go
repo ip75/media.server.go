@@ -64,12 +64,14 @@ func launchServer() {
 	pb.RegisterMediaServiceServer(grpcServer, services.NewMediaServer(&database))
 	pb.RegisterUserServiceServer(grpcServer, services.NewUserServer(&database))
 
-	if err = grpcServer.Serve(listener); err != nil {
-		log.Fatalf("gRPC server is stoped: %v", err)
-		return
-	}
+	go func() {
+		if err = grpcServer.Serve(listener); err != nil {
+			log.Fatalf("gRPC server is stoped: %v", err)
+			return
+		}
+	}()
 
-	if err = services.NewMediaStreamer(&database, config).Launch(); err != nil {
+	if err = services.NewMediaStreamer(&database, config).Serve(); err != nil {
 		log.Fatalf("Media streaming failed: %v", err)
 		return
 	}

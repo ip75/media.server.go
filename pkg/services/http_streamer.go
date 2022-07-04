@@ -26,7 +26,7 @@ func NewMediaStreamer(db *database.Database, config *env.Config) *MediaStreamer 
 	}
 }
 
-func (ms *MediaStreamer) Launch() error {
+func (ms *MediaStreamer) Serve() error {
 
 	// https://stackoverflow.com/a/25580736/3115129
 
@@ -53,8 +53,6 @@ func (ms *MediaStreamer) MediaItemStreamHanler(w http.ResponseWriter, req *http.
 	vars := mux.Vars(req)
 	mediaID := vars["ID"]
 
-	w.WriteHeader(http.StatusOK)
-
 	log.Info("let's make stream for: " + mediaID)
 
 	id, err := strconv.ParseUint(mediaID, 10, 64)
@@ -79,13 +77,15 @@ func (ms *MediaStreamer) MediaItemStreamHanler(w http.ResponseWriter, req *http.
 	}
 
 	// generate full path to serve it to client
-	pathMediaFile := filepath.Join(ms.config.General.MediaPath, media.OccurrenceDate.Time.Format("2006/02"), media.FileUrl.String)
+	pathMediaFile := filepath.Join(ms.config.General.MediaPath, media.Type, media.OccurrenceDate.Time.Format("2006/01"), media.FileUrl.String)
 
 	if _, err := os.Stat(pathMediaFile); errors.Is(err, os.ErrNotExist) {
 		log.Errorf("Unable to find media file '%s': %v", pathMediaFile, err)
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
+
+	w.WriteHeader(http.StatusOK)
 
 	// find url by ID and ServeFile.
 	http.ServeFile(w, req, pathMediaFile)
