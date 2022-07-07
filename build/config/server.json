@@ -3,7 +3,7 @@
     "general": {
         "listen": ":30000",
         "assets_path": "testing/assets/",
-		"media_path": "/usr/www/media",
+		"media_path": "testing",
         "streamer": ":40000"
     },
     "postgresql": {

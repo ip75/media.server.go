@@ -1,1 +1,3 @@
 build/server
+testing/assets/*
+testing/audio/*
