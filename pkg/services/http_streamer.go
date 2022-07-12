@@ -39,7 +39,7 @@ func (ms *MediaStreamer) Serve() error {
 		ReadTimeout:  15 * time.Second,
 	}
 
-	router.HandleFunc("/audio/{ID}", ms.MediaItemStreamHanler).Methods("GET")
+	router.HandleFunc("/audio/{ID}", ms.MediaItemStreamHanler).Methods(http.MethodGet)
 
 	return srv.ListenAndServe()
 }
