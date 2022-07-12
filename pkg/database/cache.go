@@ -32,7 +32,7 @@ func (d *Database) updateChache() error {
 	defer d.Unlock()
 
 	var err error
-	if err = d.db.Select(&d.Scriptures, "SELECT * FROM scripture ORDER BY id"); err != nil {
+	if err = d.Select(&d.Scriptures, "SELECT * FROM scripture ORDER BY id"); err != nil {
 		log.WithFields(log.Fields{
 			"error": err,
 			"cache": "scriptures",
@@ -40,7 +40,7 @@ func (d *Database) updateChache() error {
 	}
 	log.Info("Cache of scriptures updated successfully")
 
-	if err = d.db.Select(&d.Tags, "SELECT * FROM tag ORDER BY id"); err != nil {
+	if err = d.Select(&d.Tags, "SELECT * FROM tag ORDER BY id"); err != nil {
 		log.WithFields(log.Fields{
 			"error": err,
 			"cache": "tags",
@@ -48,7 +48,7 @@ func (d *Database) updateChache() error {
 	}
 	log.Info("Cache of tags updated successfully")
 
-	if err = d.db.Select(&d.Locations, "SELECT * FROM location ORDER BY id"); err != nil {
+	if err = d.Select(&d.Locations, "SELECT * FROM location ORDER BY id"); err != nil {
 		log.WithFields(log.Fields{
 			"error": err,
 			"cache": "locations",
@@ -56,7 +56,7 @@ func (d *Database) updateChache() error {
 	}
 	log.Info("Cache of locations updated successfully")
 
-	if err = d.db.Select(&d.Categories, "SELECT * FROM category ORDER BY id"); err != nil {
+	if err = d.Select(&d.Categories, "SELECT * FROM category ORDER BY id"); err != nil {
 		log.WithFields(log.Fields{
 			"error": err,
 			"cache": "categories",

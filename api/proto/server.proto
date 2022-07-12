@@ -102,7 +102,7 @@ message MediaItem {
     Language                    language = 170;
     string                      cover_url = 180;
     Transcript                  transcript = 190;
-    repeated Scripture          scriptures = 200;
+    repeated MediaScripture     scriptures = 200;
     repeated MediaAttribute     attributes = 210;
     repeated Tag                tags  = 220;
 }
@@ -144,6 +144,15 @@ message Scripture {
     string name = 2;
     string description = 3;
     string expression = 4;
+}
+
+message MediaScripture {
+    uint64 id = 1;
+    string name = 2;
+    string description = 3;
+	int32 canto = 4;
+	int32 chapter = 5;
+	int32 verse = 6;
 }
 
 message MediaAttribute {

@@ -19,13 +19,52 @@ func NewMediaServer(db *database.Database) *mediaServer {
 func (m mediaServer) GetMediaListByFilter(filter *pb.MediaFilter, stream pb.MediaService_GetMediaListByFilterServer) error {
 	log.Info("Get media list by filter")
 
-	// use http.ServFile to return stream to user application
-	// https://golang.hotexamples.com/examples/http/-/ServeFile/golang-servefile-function-examples.html
+	mediaList, err := m.mediaDatabase.GetFilteredMediaItems(filter)
+	if err != nil {
+		log.Error("Get media list by filter: ", err)
+		return err
+	}
+
+	for _, media := range mediaList {
+
+		item, err := m.mediaDatabase.MediaToStream(&media)
+		if err != nil {
+			log.Error("Error occured when converting media to stream: ", err)
+			return err
+		}
+
+		err = stream.Send(item)
+		if err != nil {
+			log.Error("Send stream item failed: ", err)
+			return err
+		}
+	}
 	return nil
 }
 
 func (m mediaServer) GetCollectionMedia(collectionID *pb.ID, stream pb.MediaService_GetCollectionMediaServer) error {
 	log.Info("Get media list of specified collection")
+
+	mediaList, err := m.mediaDatabase.GetCollectionMediaItems(collectionID.ID)
+	if err != nil {
+		log.Error("Get media list by collection ID: ", err)
+		return err
+	}
+
+	for _, media := range mediaList {
+
+		item, err := m.mediaDatabase.MediaToStream(&media)
+		if err != nil {
+			log.Error("Error occured when converting media to stream: ", err)
+			return err
+		}
+
+		err = stream.Send(item)
+		if err != nil {
+			log.Error("Send stream item failed: ", err)
+			return err
+		}
+	}
 
 	return nil
 }

@@ -46,7 +46,7 @@ func (ms *MediaStreamer) Serve() error {
 
 func (ms *MediaStreamer) MediaItemStreamHanler(w http.ResponseWriter, req *http.Request) {
 
-	if req.Method != "GET" {
+	if req.Method != http.MethodGet {
 		log.Warn("Someone requests '", req.Method, "' instead of GET: ", req.URL.RequestURI())
 	}
 
@@ -63,7 +63,7 @@ func (ms *MediaStreamer) MediaItemStreamHanler(w http.ResponseWriter, req *http.
 	}
 
 	// find filename in database by ID
-	media, err := ms.mediaDatabase.GetMediaItem(id)
+	media, err := ms.mediaDatabase.GetMediaItemByID(id)
 	if err != nil {
 		log.Errorf("Unable to find media with ID '%s': %v", mediaID, err)
 		w.WriteHeader(http.StatusNotFound)

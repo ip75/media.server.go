@@ -42,9 +42,24 @@ type Media struct {
 	CoverUrl       sql.NullString `db:"cover_url"`
 	FileUrl        sql.NullString `db:"file_url"`
 	AliasUrl       sql.NullString `db:"alias_url"`
-	LocationID     sql.NullString `db:"location_id"`
+	LocationID     sql.NullInt32  `db:"location_id"`
 	Visible        sql.NullBool   `db:"visible"`
 	Duration       string         `db:"duration"` // will be pq.interval soon https://github.com/lib/pq/issues/78
 	Size           sql.NullInt64  `db:"size"`
 	Language       string         `db:"language"`
+}
+
+type MediaAttribute struct {
+	ID    uint32 `db:"id"`
+	Type  string `db:"data_type"`
+	Value string `db:"value"`
+}
+
+type MediaScripture struct {
+	ID          uint32         `db:"id"`
+	Name        string         `db:"name"`
+	Description sql.NullString `db:"description"`
+	Canto       sql.NullInt32  `db:"canto"`
+	Chapter     sql.NullInt32  `db:"chapter"`
+	Verse       sql.NullInt32  `db:"verse"`
 }
