@@ -70,7 +70,7 @@ const (
 		JOIN scripture s ON s.id = ms.scripture_id 
 		WHERE ms.media_id = $1`
 
-	queryMediaAttributes = `SELECT md.* FROM media_data md WHERE md.media_id = $1`
+	queryMediaAttributes = `SELECT md.id, md.data_type, md.value FROM media_data md WHERE md.media_id = $1`
 )
 
 func (d *Database) GetCollections(id uint64) ([]schema.Collection, error) {
