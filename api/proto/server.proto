@@ -49,10 +49,11 @@ enum CollectionSource {
 }
 
 enum OrderBy {
-    verse = 0;
-    date = 1;
-    canto = 2;
-    chapter = 3;
+    none = 0;
+    verse = 1;
+    date = 2;
+    canto = 3;
+    chapter = 4;
 }
 
 enum Direction {
@@ -69,7 +70,7 @@ message MediaFilter {
     uint64                      scripture_id = 60;
     repeated uint64             tags = 70;
     uint64                      category_id = 80;
-    uint64                      language_id = 90;
+    int32                       language_id = 90;
     uint64                      location_id = 100;
     repeated uint32             chapters = 110;
     repeated uint32             cantos = 120;

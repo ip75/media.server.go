@@ -63,3 +63,11 @@ type MediaScripture struct {
 	Chapter     sql.NullInt32  `db:"chapter"`
 	Verse       sql.NullInt32  `db:"verse"`
 }
+
+type FilteredMedia struct {
+	Media
+	ScriptureID sql.NullInt32 `db:"scripture_id"`
+	Canto       sql.NullInt32 `db:"canto"`
+	Chapter     sql.NullInt32 `db:"chapter"`
+	Verse       sql.NullInt32 `db:"verse"`
+}

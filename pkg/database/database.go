@@ -1,12 +1,18 @@
 package database
 
 import (
+	"fmt"
+
 	log "github.com/sirupsen/logrus"
 	pb "gitlab.com/bvgm/media-server/api/proto"
 	"gitlab.com/bvgm/media-server/pkg/database/schema"
 
 	"github.com/jmoiron/sqlx"
 	_ "github.com/lib/pq"
+)
+
+const (
+	defaultPaseSize uint32 = 100
 )
 
 type Database struct {
@@ -70,7 +76,13 @@ const (
 		JOIN scripture s ON s.id = ms.scripture_id 
 		WHERE ms.media_id = $1`
 
-	queryMediaAttributes = `SELECT md.id, md.data_type, md.value FROM media_data md WHERE md.media_id = $1`
+	queryMediaAttributes = `
+		SELECT 
+			md.id, 
+			md.data_type, 
+			md.value 
+		FROM media_data md 
+		WHERE md.media_id = $1`
 )
 
 func (d *Database) GetCollections(id uint64) ([]schema.Collection, error) {
@@ -98,8 +110,149 @@ func (d *Database) GetCollectionMediaItems(collectionID uint64) ([]schema.Media,
 	return result, nil
 }
 
+// show http://jmoiron.github.io/sqlx/ to operate with sqlx
 func (d *Database) GetFilteredMediaItems(filter *pb.MediaFilter) ([]schema.Media, error) {
-	return nil, nil
+	filtered := []schema.FilteredMedia{}
+
+	query := `
+		SELECT 
+			DISTINCT m.*, ms.canto, ms.chapter, ms.verse, ms.scripture_id
+		FROM media m 
+		LEFT JOIN collection_media cm ON m.id  = cm.media_id
+		LEFT JOIN media_scripture ms ON m.id  = ms.media_id 
+		LEFT JOIN category c ON m.category_id = c.id
+		LEFT join media_data md ON md.media_id = m.id
+		LEFT join media_tag mt ON mt.media_id = m.id
+		WHERE
+		`
+
+	params := make(map[string]interface{})
+
+	params["type"] = pb.MediaType_name[int32(filter.Type)]
+	query += "m.type = :type\n"
+
+	if filter.Title != "" {
+		params["title"] = filter.Title
+		query += "AND m.title ~ :title\n"
+	}
+
+	if filter.CollectionId != 0 {
+		params["collection_id"] = filter.CollectionId
+		query += "AND cm.collection_id = :collection_id\n"
+	}
+
+	if filter.ScriptureId != 0 {
+		params["scripture_id"] = filter.ScriptureId
+		query += "AND ms.scripture_id = :scripture_id\n"
+	}
+
+	if filter.CategoryId != 0 {
+		params["category_id"] = filter.CategoryId
+		query += "AND c.category_id = :category_id\n"
+	}
+
+	if filter.LanguageId != 0 {
+		params["language"] = pb.Language_name[filter.LanguageId]
+		query += "AND m.language = :language\n"
+	}
+
+	if filter.LocationId != 0 {
+		params["location_id"] = filter.LocationId
+		query += "AND m.location_id = :location_id\n"
+	}
+
+	// array filters
+	if len(filter.Tags) != 0 {
+		params["tags"] = filter.Tags
+		query += "AND mt.tag_id IN (:tags)\n"
+	}
+
+	if len(filter.Chapters) != 0 {
+		params["chapters"] = filter.Chapters
+		query += "AND ms.chapter IN (:chapters)\n"
+	}
+
+	if len(filter.Cantos) != 0 {
+		params["cantos"] = filter.Cantos
+		query += "AND ms.canto IN (:cantos)\n"
+	}
+
+	if len(filter.Verses) != 0 {
+		params["verses"] = filter.Verses
+		query += "AND ms.verse IN (:verses)\n"
+	}
+
+	// date filter
+	if filter.DateFrom != nil {
+		params["date_from"] = filter.DateFrom.String()
+		query += "AND m.occurrence_date > :date_from\n"
+	}
+
+	if filter.DateTo != nil {
+		params["date_to"] = filter.DateTo.String()
+		query += "AND m.occurrence_date < :date_to\n"
+	}
+
+	// boolean filters
+	if filter.WithVideo {
+		query += "AND md.data_type = 'video'::public.media_data_type\n"
+	}
+
+	if filter.WithTranscript {
+		query += "AND m.text IS NOT NULL\n"
+	}
+
+	if filter.WithTranscript {
+		params["date_to"] = filter.DateTo.String()
+		query += "m.occurrence_date < :date_to\n"
+	}
+
+	// ordering and direction
+	if filter.OrderBy != pb.OrderBy_none {
+		direction := pb.Direction_name[int32(filter.Direction)]
+		switch filter.OrderBy {
+		case pb.OrderBy_verse:
+			query += fmt.Sprintf("ORDER BY ms.verse %s\n", direction)
+		case pb.OrderBy_canto:
+			query += fmt.Sprintf("ORDER BY ms.canto %s\n", direction)
+		case pb.OrderBy_chapter:
+			query += fmt.Sprintf("ORDER BY ms.chapter %s\n", direction)
+		case pb.OrderBy_date:
+			query += fmt.Sprintf("ORDER BY m.occurrence_date %s\n", direction)
+		}
+	}
+
+	// pagination
+	if filter.PageSize == 0 {
+		filter.PageSize = defaultPaseSize
+	}
+
+	query += "OFFSET :offset\n"
+	params["offset"] = filter.PageNumber * filter.PageSize
+
+	query += "LIMIT :limit\n"
+	params["limit"] = filter.PageSize
+
+	query, args, err := sqlx.Named(query, params)
+	if err != nil {
+		return nil, err
+	}
+
+	query, args, err = sqlx.In(query, args...)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := d.Select(&filtered, d.Rebind(query), args...); err != nil {
+		return nil, err
+	}
+
+	var result []schema.Media
+	for _, m := range filtered {
+		result = append(result, m.Media)
+	}
+
+	return result, nil
 }
 
 func (d *Database) GetMediaItemByID(id uint64) (*schema.Media, error) {
