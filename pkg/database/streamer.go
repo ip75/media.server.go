@@ -78,7 +78,7 @@ func (db *Database) MediaToStream(m *schema.Media) (*pb.MediaItem, error) {
 		Visible:        m.Visible.Bool,
 		Size:           m.Size.Int64,
 		Language:       pb.Language(pb.Language_value[m.Language]),
-		CoverUrl:       m.CoverUrl.String,
+		Cover:          tools.Base64Picture(m.CoverUrl.String),
 		Transcript: &pb.Transcript{
 			Html: m.Text.String,
 		},

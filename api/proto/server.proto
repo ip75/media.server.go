@@ -101,7 +101,7 @@ message MediaItem {
     google.protobuf.Duration    duration = 150;
     int64                       size = 160;
     Language                    language = 170;
-    string                      cover_url = 180;
+    string                      cover = 180;
     Transcript                  transcript = 190;
     repeated MediaScripture     scriptures = 200;
     repeated MediaAttribute     attributes = 210;
