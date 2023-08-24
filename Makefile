@@ -1,4 +1,4 @@
-.PHONY: proto prepare build
+.PHONY: all proto prepare build
 
 all: build
 

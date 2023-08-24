@@ -86,7 +86,7 @@ func (db *Database) MediaToStream(m *schema.Media) (*pb.MediaItem, error) {
 		Attributes: mediaAttributes,
 		Tags:       mediaTags,
 
-		Duration: durationpb.New(2 * time.Hour), // TODO: convert m.Duration to time.Duration
+		Duration: durationpb.New(2 * time.Hour), // TODO: see pkg/database/database.go
 	}, nil
 }
 

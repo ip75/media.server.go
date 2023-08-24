@@ -44,7 +44,7 @@ type Media struct {
 	AliasUrl       sql.NullString `db:"alias_url"`
 	LocationID     sql.NullInt32  `db:"location_id"`
 	Visible        sql.NullBool   `db:"visible"`
-	Duration       string         `db:"duration"` // will be pq.interval soon https://github.com/lib/pq/issues/78
+	Duration       sql.NullString `db:"duration"` // will be pq.interval soon https://github.com/lib/pq/issues/78
 	Size           sql.NullInt64  `db:"size"`
 	Language       string         `db:"language"`
 }

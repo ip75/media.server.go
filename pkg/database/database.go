@@ -37,11 +37,11 @@ func (d *Database) Connect(dsn string) error {
 
 const (
 	queryGetMediaListByCollectionID = `
-		SELECT m.* 
+		SELECT m.*
 		FROM media m
 		JOIN collection_media cm ON cm.media_id = m.id 
 		WHERE cm.collection_id = $1
-		ORDER BY cm.ordern`
+		ORDER BY cm.ordern` // TODO: convert m.duration interval type into nanoseconds to get it in protobuf like a duration
 
 	queryCollections = `
 		SELECT c.* 
