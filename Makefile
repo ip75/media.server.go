@@ -3,7 +3,7 @@
 all: build
 
 build: proto
-	go build -o ./build/server ./app/main.go
+	go build -o ./build/media-server ./app/main.go
 
 proto:
 	protoc \
@@ -16,6 +16,11 @@ prepare:
 	go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
 	go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
 
+start:
+	daemon ./build/media-server serve --config ./build/config/server.json
+
+stop:
+	pgrep -f "media-server"| xargs kill
 # to install protoc
 # https://github.com/protocolbuffers/protobuf/releases 
 # unpack protoc-xx.x-linux-x86_64.zip to $GOPATH
