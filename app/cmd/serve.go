@@ -32,6 +32,11 @@ func init() {
 	serveCmd.PersistentFlags().String("background", "", "Run service in daemon mode")
 
 	// Here you will define your flags and configuration settings.
+	log.SetFormatter(&log.TextFormatter{
+		DisableColors: false,
+		FullTimestamp: true,
+		ForceColors:   true,
+	})
 
 	// Cobra supports Persistent Flags which will work for this command
 	// and all subcommands, e.g.:
