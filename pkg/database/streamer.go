@@ -12,24 +12,24 @@ import (
 
 func (db *Database) CollectionToStream(c *schema.Collection) (*pb.Collection, error) {
 
-	category := db.FindCategory(uint32(c.CategoryID.Int32)).ToStream()
-	scripture := db.FindScripture(uint32(c.ScriptureID.Int32)).ToStream()
-	location := db.FindLocation(uint32(c.LocationID.Int32)).ToStream()
+	category := db.FindCategory(c.CategoryID.Uint32).ToStream()
+	scripture := db.FindScripture(c.ScriptureID.Uint32).ToStream()
+	location := db.FindLocation(c.LocationID.Uint32).ToStream()
 
 	streamCollection := &pb.Collection{
-		ID:           uint64(c.ID),
+		ID:           uint64(c.ID.Uint32),
 		ShortName:    c.ShortName.String,
 		FullName:     c.FullName.String,
 		Annotation:   c.Annotation.String,
-		Source:       pb.CollectionSource(pb.CollectionSource_value[c.Source]),
+		Source:       pb.CollectionSource(pb.CollectionSource_value[c.Source.String]),
 		ImageBase64:  tools.Base64Picture(c.ImageUrl.String),
 		Category:     category,
 		Scripture:    scripture,
-		Canto:        uint32(c.Canto.Int32),
-		Chapter:      uint32(c.Chapter.Int32),
-		Verse:        uint32(c.Verse.Int32),
-		DateFrom:     timestamppb.New(c.DateFrom.Time),
-		DateTo:       timestamppb.New(c.DateTo.Time),
+		Canto:        c.Canto.Uint32,
+		Chapter:      c.Chapter.Uint32,
+		Verse:        c.Verse.Uint32,
+		DateFrom:     timestamppb.New(time.UnixMicro(c.DateFrom.Microseconds)),
+		DateTo:       timestamppb.New(time.UnixMicro(c.DateTo.Microseconds)),
 		Language:     pb.Language(pb.Language_value[c.Language.String]),
 		New:          c.New.Bool,
 		Visible:      c.Visible.Bool,
@@ -37,33 +37,31 @@ func (db *Database) CollectionToStream(c *schema.Collection) (*pb.Collection, er
 		IsShowDetail: c.ShowDetail.Bool,
 		Orderby:      pb.OrderBy(pb.OrderBy_value[c.OrderBy.String]),
 		Direction:    pb.Direction(pb.Direction_value[c.Direction.String]),
-		OrderNumber:  uint32(c.OrderNumber.Int32),
+		OrderNumber:  c.OrderNumber.Uint32,
 	}
 
 	return streamCollection, nil
 }
 
 func (db *Database) MediaToStream(m *schema.Media) (*pb.MediaItem, error) {
+	location := db.FindLocation(m.LocationID.Uint32).ToStream()
+	category := db.FindCategory(m.CategoryID.Uint32).ToStream()
 
-	location := db.FindLocation(uint32(m.LocationID.Int32)).ToStream()
-	category := db.FindCategory(uint32(m.CategoryID.Int32)).ToStream()
-
-	mediaTags, err := db.GetMediaTags(uint64(m.ID))
+	mediaTags, err := db.GetMediaTags(uint64(m.ID.Uint32))
 	if err != nil {
 		return nil, err
 	}
-	mediaAttributes, err := db.GetMediaAttributes(uint64(m.ID))
+	mediaAttributes, err := db.GetMediaAttributes(uint64(m.ID.Uint32))
 	if err != nil {
 		return nil, err
 	}
-	mediaScriptures, err := db.GetMediaScriptures(uint64(m.ID))
+	mediaScriptures, err := db.GetMediaScriptures(uint64(m.ID.Uint32))
 	if err != nil {
 		return nil, err
 	}
-
 	return &pb.MediaItem{
-		ID:             uint64(m.ID),
-		Type:           pb.MediaType(pb.MediaType_value[m.Type]),
+		ID:             uint64(m.ID.Uint32),
+		Type:           pb.MediaType(pb.MediaType_value[m.Type.String]),
 		Title:          m.Title.String,
 		Teaser:         m.Teaser.String,
 		JiraRef:        m.JiraRef.String,
@@ -76,8 +74,8 @@ func (db *Database) MediaToStream(m *schema.Media) (*pb.MediaItem, error) {
 		AliasUrl:       m.AliasUrl.String,
 		Location:       location,
 		Visible:        m.Visible.Bool,
-		Size:           m.Size.Int64,
-		Language:       pb.Language(pb.Language_value[m.Language]),
+		Size:           int64(m.Size.Uint32),
+		Language:       pb.Language(pb.Language_value[m.Language.String]),
 		Cover:          tools.Base64Picture(m.CoverUrl.String),
 		Transcript: &pb.Transcript{
 			Html: m.Text.String,
@@ -86,7 +84,7 @@ func (db *Database) MediaToStream(m *schema.Media) (*pb.MediaItem, error) {
 		Attributes: mediaAttributes,
 		Tags:       mediaTags,
 
-		Duration: durationpb.New(2 * time.Hour), // TODO: see pkg/database/database.go
+		Duration: durationpb.New(NewPgInterval(m.Duration).Duration()),
 	}, nil
 }
 

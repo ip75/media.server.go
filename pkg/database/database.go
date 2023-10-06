@@ -7,8 +7,9 @@ import (
 	pb "gitlab.com/bvgm/media-server/api/proto"
 	"gitlab.com/bvgm/media-server/pkg/database/schema"
 
+	_ "github.com/jackc/pgx/v5/stdlib" // install pgx postgresql driver that supports interval values
 	"github.com/jmoiron/sqlx"
-	_ "github.com/lib/pq"
+	// _ "github.com/lib/pq"
 )
 
 const (
@@ -17,12 +18,12 @@ const (
 
 type Database struct {
 	*sqlx.DB
-
 	DictionaryCache
 }
 
 func (d *Database) Connect(dsn string) error {
-	sql, err := sqlx.Connect("postgres", dsn)
+
+	sql, err := sqlx.Connect("pgx", dsn)
 	if err != nil {
 		log.Fatalln("Unable to connect to database: ", dsn, err)
 	}

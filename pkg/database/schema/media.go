@@ -2,51 +2,54 @@ package schema
 
 import (
 	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Collection struct {
-	ID          int32          `db:"id"`
-	ShortName   sql.NullString `db:"short_name"`
-	FullName    sql.NullString `db:"full_name"`
-	Annotation  sql.NullString `db:"annotation"`
-	Source      string         `db:"source"`
-	ImageUrl    sql.NullString `db:"img_url"`
-	CategoryID  sql.NullInt32  `db:"category_id"`
-	ScriptureID sql.NullInt32  `db:"scripture_id"`
-	Canto       sql.NullInt32  `db:"canto"`
-	Chapter     sql.NullInt32  `db:"chapter"`
-	Verse       sql.NullInt32  `db:"verse"`
-	DateFrom    sql.NullTime   `db:"date_from"`
-	DateTo      sql.NullTime   `db:"date_to"`
-	Language    sql.NullString `db:"language"`
-	OrderBy     sql.NullString `db:"order_by"`
-	Direction   sql.NullString `db:"direction"`
-	New         sql.NullBool   `db:"is_new"`
-	Visible     sql.NullBool   `db:"visible"`
-	LocationID  sql.NullInt32  `db:"location_id"`
-	OrderNumber sql.NullInt32  `db:"ordern"`
-	ShowDetail  sql.NullBool   `db:"is_show_detail"`
+	ID          pgtype.Uint32 `db:"id"`
+	ShortName   pgtype.Text   `db:"short_name"`
+	FullName    pgtype.Text   `db:"full_name"`
+	Annotation  pgtype.Text   `db:"annotation"`
+	Source      pgtype.Text   `db:"source"`
+	ImageUrl    pgtype.Text   `db:"img_url"`
+	CategoryID  pgtype.Uint32 `db:"category_id"`
+	ScriptureID pgtype.Uint32 `db:"scripture_id"`
+	Canto       pgtype.Uint32 `db:"canto"`
+	Chapter     pgtype.Uint32 `db:"chapter"`
+	Verse       pgtype.Uint32 `db:"verse"`
+	DateFrom    pgtype.Time   `db:"date_from"`
+	DateTo      pgtype.Time   `db:"date_to"`
+	Language    pgtype.Text   `db:"language"`
+	OrderBy     pgtype.Text   `db:"order_by"`
+	Direction   pgtype.Text   `db:"direction"`
+	New         pgtype.Bool   `db:"is_new"`
+	Visible     pgtype.Bool   `db:"visible"`
+	LocationID  pgtype.Uint32 `db:"location_id"`
+	OrderNumber pgtype.Uint32 `db:"ordern"`
+	ShowDetail  pgtype.Bool   `db:"is_show_detail"`
+	SubName     pgtype.Text   `db:"sub_name"`
 }
 
 type Media struct {
-	ID             int32          `db:"id"`
-	Type           string         `db:"type"`
-	Title          sql.NullString `db:"title"`
-	Teaser         sql.NullString `db:"teaser"`
-	JiraRef        sql.NullString `db:"jira_ref"`
-	Text           sql.NullString `db:"text"`
-	OccurrenceDate sql.NullTime   `db:"occurrence_date"`
-	IssueDate      sql.NullTime   `db:"issue_date"`
-	CategoryID     sql.NullInt32  `db:"category_id"`
-	ImageUrl       sql.NullString `db:"img_url"`
-	CoverUrl       sql.NullString `db:"cover_url"`
-	FileUrl        sql.NullString `db:"file_url"`
-	AliasUrl       sql.NullString `db:"alias_url"`
-	LocationID     sql.NullInt32  `db:"location_id"`
-	Visible        sql.NullBool   `db:"visible"`
-	Duration       sql.NullString `db:"duration"` // will be pq.interval soon https://github.com/lib/pq/issues/78
-	Size           sql.NullInt64  `db:"size"`
-	Language       string         `db:"language"`
+	ID             pgtype.Uint32    `db:"id"`
+	Type           pgtype.Text      `db:"type"`
+	Title          pgtype.Text      `db:"title"`
+	Teaser         pgtype.Text      `db:"teaser"`
+	JiraRef        pgtype.Text      `db:"jira_ref"`
+	Text           pgtype.Text      `db:"text"`
+	OccurrenceDate pgtype.Date      `db:"occurrence_date"`
+	IssueDate      pgtype.Timestamp `db:"issue_date"`
+	CategoryID     pgtype.Uint32    `db:"category_id"`
+	ImageUrl       pgtype.Text      `db:"img_url"`
+	CoverUrl       pgtype.Text      `db:"cover_url"`
+	FileUrl        pgtype.Text      `db:"file_url"`
+	AliasUrl       pgtype.Text      `db:"alias_url"`
+	LocationID     pgtype.Uint32    `db:"location_id"`
+	Visible        pgtype.Bool      `db:"visible"`
+	Duration       pgtype.Interval  `db:"duration"`
+	Size           pgtype.Uint32    `db:"size"`
+	Language       pgtype.Text      `db:"language"`
 }
 
 type MediaAttribute struct {

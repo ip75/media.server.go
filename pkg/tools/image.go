@@ -2,8 +2,8 @@ package tools
 
 import (
 	"encoding/base64"
-	"io/ioutil"
 	"net/http"
+	"os"
 	"path/filepath"
 
 	log "github.com/sirupsen/logrus"
@@ -15,9 +15,9 @@ func Base64Picture(imagePath string) string {
 	var path, base64Encoding string
 	path = env.GetConfig().General.AssetsPath
 
-	bytes, err := ioutil.ReadFile(filepath.Join(path, imagePath))
+	bytes, err := os.ReadFile(filepath.Join(path, imagePath))
 	if err != nil {
-		log.Error("unable to read image file", err)
+		log.Warn("unable to read image file", err)
 		return base64Encoding
 	}
 
