@@ -51,6 +51,8 @@ func (m mediaServer) GetCollectionMedia(collectionID *pb.ID, stream pb.MediaServ
 		return err
 	}
 
+	log.Info(len(mediaList), " media items retrieved from database")
+
 	for _, media := range mediaList {
 
 		item, err := m.mediaDatabase.MediaToStream(&media)

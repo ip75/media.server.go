@@ -120,9 +120,9 @@ func (db *Database) GetMediaAttributes(mediaID uint64) ([]*pb.MediaAttribute, er
 
 	for _, v := range attributes {
 		result = append(result, &pb.MediaAttribute{
-			ID:    uint64(v.ID),
-			Type:  pb.MediaAttributeType(pb.MediaAttributeType_value[v.Type]),
-			Value: v.Value,
+			ID:    uint64(v.ID.Uint32),
+			Type:  pb.MediaAttributeType(pb.MediaAttributeType_value[v.Type.String]),
+			Value: v.Value.String,
 		})
 	}
 
@@ -141,8 +141,8 @@ func (db *Database) GetMediaScriptures(mediaID uint64) ([]*pb.MediaScripture, er
 	var result []*pb.MediaScripture
 	for _, v := range scriptures {
 		result = append(result, &pb.MediaScripture{
-			Id:          uint64(v.ID),
-			Name:        v.Name,
+			Id:          uint64(v.ID.Uint32),
+			Name:        v.Name.String,
 			Description: v.Description.String,
 			Canto:       v.Canto.Int32,
 			Chapter:     v.Chapter.Int32,

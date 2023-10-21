@@ -1,8 +1,6 @@
 package schema
 
 import (
-	"database/sql"
-
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -53,24 +51,24 @@ type Media struct {
 }
 
 type MediaAttribute struct {
-	ID    uint32 `db:"id"`
-	Type  string `db:"data_type"`
-	Value string `db:"value"`
+	ID    pgtype.Uint32 `db:"id"`
+	Type  pgtype.Text   `db:"data_type"`
+	Value pgtype.Text   `db:"value"`
 }
 
 type MediaScripture struct {
-	ID          uint32         `db:"id"`
-	Name        string         `db:"name"`
-	Description sql.NullString `db:"description"`
-	Canto       sql.NullInt32  `db:"canto"`
-	Chapter     sql.NullInt32  `db:"chapter"`
-	Verse       sql.NullInt32  `db:"verse"`
+	ID          pgtype.Uint32 `db:"id"`
+	Name        pgtype.Text   `db:"name"`
+	Description pgtype.Text   `db:"description"`
+	Canto       pgtype.Int4   `db:"canto"`
+	Chapter     pgtype.Int4   `db:"chapter"`
+	Verse       pgtype.Int4   `db:"verse"`
 }
 
 type FilteredMedia struct {
 	Media
-	ScriptureID sql.NullInt32 `db:"scripture_id"`
-	Canto       sql.NullInt32 `db:"canto"`
-	Chapter     sql.NullInt32 `db:"chapter"`
-	Verse       sql.NullInt32 `db:"verse"`
+	ScriptureID pgtype.Int4 `db:"scripture_id"`
+	Canto       pgtype.Int4 `db:"canto"`
+	Chapter     pgtype.Int4 `db:"chapter"`
+	Verse       pgtype.Int4 `db:"verse"`
 }

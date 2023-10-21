@@ -196,7 +196,7 @@ func (d *Database) GetFilteredMediaItems(filter *pb.MediaFilter) ([]schema.Media
 
 	// boolean filters
 	if filter.WithVideo {
-		query += "AND md.data_type = 'video'::public.media_data_type\n"
+		query += "AND md.data_type = 'video'\n" // if we set type 'video'::public.media_data_type sqlx removes one colon and query will fail
 	}
 
 	if filter.WithTranscript {
@@ -244,7 +244,9 @@ func (d *Database) GetFilteredMediaItems(filter *pb.MediaFilter) ([]schema.Media
 		return nil, err
 	}
 
-	if err := d.Select(&filtered, d.Rebind(query), args...); err != nil {
+	query = d.Rebind(query)
+
+	if err := d.Select(&filtered, query, args...); err != nil {
 		return nil, err
 	}
 

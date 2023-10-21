@@ -6,7 +6,7 @@ make all --print-data-base --no-builtin-variables --no-builtin-rules --question
 # This is free software: you are free to change and redistribute it.
 # There is NO WARRANTY, to the extent permitted by law.
 
-# Make data base, printed on Thu Aug 24 21:11:21 2023
+# Make data base, printed on Sat Oct 21 21:19:45 2023
 
 # Variables
 
@@ -31,7 +31,7 @@ SHELL = /bin/sh
 # environment
 VSCODE_NLS_CONFIG = {"locale":"en","osLocale":"en","availableLanguages":{}}
 # environment
-_ = /home/ip/.vscode-server/bin/6c3e3dba23e8fadc360aed75ce363ba185c49794/node
+_ = /home/ip/.vscode-server/bin/f1b07bd25dfad64b0167beb15359ae573aecd2cc/node
 # makefile (from 'Makefile', line 1)
 MAKEFILE_LIST :=  Makefile
 # 'override' directive
@@ -45,7 +45,7 @@ GOPROXY = https://proxy.golang.org,direct
 # default
 MAKE_HOST := x86_64-pc-linux-gnu
 # environment
-PATH = /home/ip/.vscode-server/bin/6c3e3dba23e8fadc360aed75ce363ba185c49794/bin/remote-cli:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/usr/lib/wsl/lib:/mnt/c/Program Files (x86)/VMware/VMware Workstation/bin/:/mnt/c/Program Files/Eclipse Adoptium/jre-17.0.2.8-hotspot/bin:/mnt/c/Program Files (x86)/Microsoft SDKs/Azure/CLI2/wbin:/mnt/c/Windows/system32:/mnt/c/Windows:/mnt/c/Windows/System32/Wbem:/mnt/c/Windows/System32/WindowsPowerShell/v1.0/:/mnt/c/portable/git/bin:/mnt/c/go/bin:/mnt/c/Program Files/Microsoft SQL Server/130/Tools/Binn/:/mnt/c/WINDOWS/system32:/mnt/c/WINDOWS:/mnt/c/WINDOWS/System32/Wbem:/mnt/c/WINDOWS/System32/WindowsPowerShell/v1.0/:/mnt/c/WINDOWS/System32/OpenSSH/:/mnt/c/node:/mnt/c/bin:/mnt/c/Java/JDK/bin:/mnt/c/Program Files (x86)/Microsoft SDKs/Windows/v10.0A/bin/NETFX 4.8 Tools/:/mnt/c/Program Files/Amazon/AWSCLIV2/:/mnt/c/Program Files/Microsoft SQL Server/120/Tools/Binn/:/mnt/c/Program Files/Common Files/Autodesk Shared/:/mnt/c/portable/pwsh/:/mnt/c/portable/git/usr/bin:/mnt/c/Program Files/Microsoft SQL Server/150/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/Client SDK/ODBC/170/Tools/Binn/:/mnt/c/rust/bin:/mnt/c/netcore:/mnt/c/ProgramData/chocolatey/bin:/mnt/c/Program Files/Docker/Docker/resources/bin:/mnt/c/ProgramData/DockerDesktop/version-bin:/mnt/c/portable/android-studio-sdk/platform-tools:/mnt/c/Program Files (x86)/NVIDIA Corporation/PhysX/Common:/mnt/c/Program Files/NVIDIA Corporation/NVIDIA NvDLISR:/mnt/c/python:/mnt/c/dev/go/bin:/mnt/c/Program Files/dotnet/:/mnt/c/Users/IP/AppData/Local/Microsoft/WindowsApps:/mnt/c/Users/IP/.dotnet/tools:/mnt/c/Users/IP/go/bin:/mnt/c/Program Files/JetBrains/DataGrip/bin:/mnt/c/Users/IP/.dotnet/tools:/mnt/c/Users/IP/AppData/Local/Microsoft/WindowsApps:/mnt/c/Users/IP/.dotnet/tools:/mnt/c/Program Files/JetBrains/IntelliJ IDEA 2022.1.2/bin:/usr/local/go/bin:/home/ip/go/bin
+PATH = /home/ip/.vscode-server/bin/f1b07bd25dfad64b0167beb15359ae573aecd2cc/bin/remote-cli:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/usr/lib/wsl/lib:/mnt/c/Program Files (x86)/VMware/VMware Workstation/bin/:/mnt/c/Program Files (x86)/Microsoft SDKs/Azure/CLI2/wbin:/mnt/c/Windows/system32:/mnt/c/Windows:/mnt/c/Windows/System32/Wbem:/mnt/c/Windows/System32/WindowsPowerShell/v1.0/:/mnt/c/portable/git/bin:/mnt/c/go/bin:/mnt/c/Program Files/Microsoft SQL Server/130/Tools/Binn/:/mnt/c/WINDOWS/system32:/mnt/c/WINDOWS:/mnt/c/WINDOWS/System32/Wbem:/mnt/c/WINDOWS/System32/WindowsPowerShell/v1.0/:/mnt/c/WINDOWS/System32/OpenSSH/:/mnt/c/node:/mnt/c/bin:/mnt/c/Java/JDK/bin:/mnt/c/Program Files (x86)/Microsoft SDKs/Windows/v10.0A/bin/NETFX 4.8 Tools/:/mnt/c/Program Files/Amazon/AWSCLIV2/:/mnt/c/Program Files/Microsoft SQL Server/120/Tools/Binn/:/mnt/c/Program Files/Common Files/Autodesk Shared/:/mnt/c/portable/pwsh/:/mnt/c/portable/git/usr/bin:/mnt/c/Program Files/Microsoft SQL Server/150/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/Client SDK/ODBC/170/Tools/Binn/:/mnt/c/rust/bin:/mnt/c/netcore:/mnt/c/ProgramData/chocolatey/bin:/mnt/c/Program Files/Docker/Docker/resources/bin:/mnt/c/ProgramData/DockerDesktop/version-bin:/mnt/c/portable/android-studio-sdk/platform-tools:/mnt/c/Program Files (x86)/NVIDIA Corporation/PhysX/Common:/mnt/c/Program Files/NVIDIA Corporation/NVIDIA NvDLISR:/mnt/c/python:/mnt/c/dev/go/bin:/mnt/c/Program Files/dotnet/:/mnt/c/Users/IP/AppData/Local/Microsoft/WindowsApps:/mnt/c/Users/IP/.dotnet/tools:/mnt/c/Users/IP/go/bin:/mnt/c/Program Files/JetBrains/DataGrip/bin:/mnt/c/Users/IP/.dotnet/tools:/mnt/c/Users/IP/AppData/Local/Microsoft/WindowsApps:/mnt/c/Users/IP/.dotnet/tools:/mnt/c/Program Files/JetBrains/IntelliJ IDEA 2022.1.2/bin:/usr/local/go/bin:/home/ip/go/bin
 # environment
 LSCOLORS = Gxfxcxdxbxegedabagacad
 # environment
@@ -53,7 +53,7 @@ GOPATH = /home/ip/go
 # environment
 ELECTRON_RUN_AS_NODE = 1
 # environment
-VSCODE_IPC_HOOK_CLI = /tmp/vscode-ipc-a9791623-14dc-4080-b683-a212dbeda722.sock
+VSCODE_IPC_HOOK_CLI = /tmp/vscode-ipc-941cc543-453c-4b11-afbf-50b83d536404.sock
 # default
 .FEATURES := target-specific order-only second-expansion else-if shortest-stem undefine oneshell archives jobserver output-sync check-symlink load
 # environment
@@ -65,7 +65,7 @@ PWD = /mnt/a/dev/goswami.ru.grpc
 # default
 .LOADED := 
 # environment
-WSL_INTEROP = /run/WSL/2098_interop
+WSL_INTEROP = /run/WSL/1510_interop
 # environment
 GOMODCACHE = /home/ip/go/pkg/mod
 # environment
@@ -73,7 +73,7 @@ HOME = /home/ip
 # environment
 LOGNAME = ip
 # environment
-APPLICATION_INSIGHTS_NO_DIAGNOSTIC_CHANNEL = true
+APPLICATION_INSIGHTS_NO_DIAGNOSTIC_CHANNEL = 1
 # environment
 ZSH = /home/ip/.oh-my-zsh
 # environment
@@ -101,7 +101,7 @@ LESS = -R
 # automatic
 %D = $(patsubst %/,%,$(dir $%))
 # environment
-VSCODE_WSL_EXT_LOCATION = /mnt/c/Users/IP/.vscode/extensions/ms-vscode-remote.remote-wsl-0.81.0
+VSCODE_WSL_EXT_LOCATION = /mnt/c/Users/IP/.vscode/extensions/ms-vscode-remote.remote-wsl-0.81.8
 # default
 MAKE_COMMAND := make
 # environment
@@ -167,16 +167,24 @@ WSL_DISTRO_NAME = Ubuntu-20.04
 
 # Files
 
+stop:
+#  Implicit rule search has not been done.
+#  Modification time never checked.
+#  File has not been updated.
+#  recipe to execute (from 'Makefile', line 23):
+	pgrep -f "media-server"| xargs kill
+
 all: build
+#  Phony target (prerequisite of .PHONY).
 #  Command line target.
-#  Implicit rule search has been done.
+#  Implicit rule search has not been done.
 #  File does not exist.
 #  File has been updated.
 #  Needs to be updated (-q is set).
 # variable set hash-table stats:
 # Load=0/32=0%, Rehash=0, Collisions=0/3=0%
 
-.PHONY: proto prepare build
+.PHONY: all proto prepare build
 #  Implicit rule search has not been done.
 #  Modification time never checked.
 #  File has not been updated.
@@ -190,9 +198,16 @@ all: build
 # Not a target:
 Makefile:
 #  Implicit rule search has been done.
-#  Last modified 2022-06-08 23:53:36.9827057
+#  Last modified 2023-08-25 20:28:44.9744856
 #  File has been updated.
 #  Successfully updated.
+
+start:
+#  Implicit rule search has not been done.
+#  Modification time never checked.
+#  File has not been updated.
+#  recipe to execute (from 'Makefile', line 20):
+	daemon ./build/media-server serve --config ./build/config/server.json
 
 proto:
 #  Phony target (prerequisite of .PHONY).
@@ -235,7 +250,7 @@ build: proto
 # variable set hash-table stats:
 # Load=0/32=0%, Rehash=0, Collisions=0/3=0%
 #  recipe to execute (from 'Makefile', line 6):
-	go build -o ./build/server ./app/main.go
+	go build -o ./build/media-server ./app/main.go
 
 prepare:
 #  Phony target (prerequisite of .PHONY).
@@ -253,19 +268,20 @@ prepare:
 #  File has not been updated.
 
 # files hash-table stats:
-# Load=8/1024=1%, Rehash=0, Collisions=4/28=14%
+# Load=10/1024=1%, Rehash=0, Collisions=4/31=13%
 # VPATH Search Paths
 
 # No 'vpath' search paths.
 
 # No general ('VPATH' variable) search path.
 
-# strcache buffers: 1 (0) / strings = 24 / storage = 181 B / avg = 7 B
-# current buf: size = 8162 B / used = 181 B / count = 24 / avg = 7 B
+# strcache buffers: 1 (0) / strings = 26 / storage = 192 B / avg = 7 B
+# current buf: size = 8162 B / used = 192 B / count = 26 / avg = 7 B
 
-# strcache performance: lookups = 41 / hit rate = 41%
+# strcache performance: lookups = 46 / hit rate = 43%
+ 
 # hash-table stats:
-# Load=24/8192=0%, Rehash=0, Collisions=1/41=2%
-# Finished Make data base on Thu Aug 24 21:11:21 2023
+# Load=26/8192=0%, Rehash=0, Collisions=1/46=2%
+# Finished Make data base on Sat Oct 21 21:19:45 2023
 
  
