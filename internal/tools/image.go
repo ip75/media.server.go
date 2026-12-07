@@ -36,3 +36,4 @@ func Base64Picture(imagePath string) string {
 	base64Encoding += base64.StdEncoding.EncodeToString(bytes)
 	return base64Encoding
 }
+

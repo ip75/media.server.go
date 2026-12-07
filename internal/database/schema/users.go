@@ -23,3 +23,4 @@ type Role struct {
 	Code        sql.NullString `db:"code"`
 	Description sql.NullString `db:"description"`
 }
+

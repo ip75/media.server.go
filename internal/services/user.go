@@ -4,8 +4,8 @@ import (
 	"context"
 
 	pb "gitlab.com/bvgm/media-server/api/proto"
-	"gitlab.com/bvgm/media-server/pkg"
-	"gitlab.com/bvgm/media-server/pkg/database"
+	"gitlab.com/bvgm/media-server/internal"
+	"gitlab.com/bvgm/media-server/internal/database"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 )
 
@@ -39,3 +39,4 @@ func (a *userServer) DeleteUser(context.Context, *pb.User) (*wrapperspb.BoolValu
 func (a *userServer) mustEmbedUnimplementedAuthServiceServer() {
 
 }
+

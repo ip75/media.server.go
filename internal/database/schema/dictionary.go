@@ -73,3 +73,4 @@ func (s *Scripture) ToStream() *pb.Scripture {
 		Expression:  s.Expression.String,
 	}
 }
+

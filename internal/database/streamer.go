@@ -4,8 +4,8 @@ import (
 	"time"
 
 	pb "gitlab.com/bvgm/media-server/api/proto"
-	"gitlab.com/bvgm/media-server/pkg/database/schema"
-	"gitlab.com/bvgm/media-server/pkg/tools"
+	"gitlab.com/bvgm/media-server/internal/database/schema"
+	"gitlab.com/bvgm/media-server/internal/tools"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -43,22 +43,10 @@ func (db *Database) CollectionToStream(c *schema.Collection) (*pb.Collection, er
 	return streamCollection, nil
 }
 
-func (db *Database) MediaToStream(m *schema.Media) (*pb.MediaItem, error) {
+func (db *Database) MediaToStream(m *schema.Media, tags []*pb.Tag, attributes []*pb.MediaAttribute, scriptures []*pb.MediaScripture) (*pb.MediaItem, error) {
 	location := db.FindLocation(m.LocationID.Uint32).ToStream()
 	category := db.FindCategory(m.CategoryID.Uint32).ToStream()
 
-	mediaTags, err := db.GetMediaTags(uint64(m.ID.Uint32))
-	if err != nil {
-		return nil, err
-	}
-	mediaAttributes, err := db.GetMediaAttributes(uint64(m.ID.Uint32))
-	if err != nil {
-		return nil, err
-	}
-	mediaScriptures, err := db.GetMediaScriptures(uint64(m.ID.Uint32))
-	if err != nil {
-		return nil, err
-	}
 	return &pb.MediaItem{
 		ID:             uint64(m.ID.Uint32),
 		Type:           pb.MediaType(pb.MediaType_value[m.Type.String]),
@@ -80,9 +68,9 @@ func (db *Database) MediaToStream(m *schema.Media) (*pb.MediaItem, error) {
 		Transcript: &pb.Transcript{
 			Html: m.Text.String,
 		},
-		Scriptures: mediaScriptures,
-		Attributes: mediaAttributes,
-		Tags:       mediaTags,
+		Scriptures: scriptures,
+		Attributes: attributes,
+		Tags:       tags,
 
 		Duration: durationpb.New(NewPgInterval(m.Duration).Duration()),
 	}, nil
@@ -152,3 +140,4 @@ func (db *Database) GetMediaScriptures(mediaID uint64) ([]*pb.MediaScripture, er
 
 	return result, nil
 }
+

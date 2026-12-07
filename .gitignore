@@ -1,4 +1,5 @@
 build/server
-testing/assets/*
-testing/audio/*
+**/testing/assets/*
+**/testing/audio/*
 **/*.log
+.vscode/*

@@ -11,7 +11,7 @@ import (
 	"github.com/gorilla/mux"
 	log "github.com/sirupsen/logrus"
 	"gitlab.com/bvgm/media-server/internal/env"
-	"gitlab.com/bvgm/media-server/pkg/database"
+	"gitlab.com/bvgm/media-server/internal/database"
 )
 
 type MediaStreamer struct {
@@ -91,3 +91,4 @@ func (ms *MediaStreamer) MediaItemStreamHandler(w http.ResponseWriter, req *http
 	http.ServeFile(w, req, pathMediaFile)
 	log.Info("media file '" + pathMediaFile + "' served")
 }
+

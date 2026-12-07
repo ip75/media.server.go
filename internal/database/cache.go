@@ -5,7 +5,7 @@ import (
 	"time"
 
 	log "github.com/sirupsen/logrus"
-	"gitlab.com/bvgm/media-server/pkg/database/schema"
+	"gitlab.com/bvgm/media-server/internal/database/schema"
 )
 
 type DictionaryCache struct {
@@ -102,3 +102,4 @@ func (cache *DictionaryCache) FindTags(IDs []uint32) *[]schema.Tag {
 	}
 	return &tags
 }
+

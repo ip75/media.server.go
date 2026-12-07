@@ -7,8 +7,8 @@ import (
 	"github.com/spf13/cobra"
 	pb "gitlab.com/bvgm/media-server/api/proto"
 	"gitlab.com/bvgm/media-server/internal/env"
-	"gitlab.com/bvgm/media-server/pkg/database"
-	"gitlab.com/bvgm/media-server/pkg/services"
+	"gitlab.com/bvgm/media-server/internal/database"
+	"gitlab.com/bvgm/media-server/internal/services"
 	"google.golang.org/grpc"
 )
 
@@ -81,3 +81,4 @@ func launchServer() {
 		return
 	}
 }
+

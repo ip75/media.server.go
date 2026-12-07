@@ -6,15 +6,12 @@ build: proto
 	go build -o ./build/media-server ./app/main.go
 
 proto:
-	protoc \
-		--proto_path=api/proto/ \
-		--go_out=api/proto/ --go_opt=paths=source_relative \
-		--go-grpc_out=api/proto/ --go-grpc_opt=paths=source_relative \
-		api/proto/server.proto
+	cd api/proto && buf generate
 
 prepare:
+	go install github.com/bufbuild/buf/cmd/buf@latest
 	go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
-	go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+	go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.2.0
 
 start:
 	daemon ./build/media-server serve --config ./build/config/server.json

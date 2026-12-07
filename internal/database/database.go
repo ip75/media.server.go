@@ -5,7 +5,7 @@ import (
 
 	log "github.com/sirupsen/logrus"
 	pb "gitlab.com/bvgm/media-server/api/proto"
-	"gitlab.com/bvgm/media-server/pkg/database/schema"
+	"gitlab.com/bvgm/media-server/internal/database/schema"
 
 	_ "github.com/jackc/pgx/v5/stdlib" // install pgx postgresql driver that supports interval values
 	"github.com/jmoiron/sqlx"
@@ -15,6 +15,20 @@ import (
 const (
 	defaultPaseSize uint32 = 100
 )
+
+// whitelists for dynamic SQL ordering — request enums are validated here,
+// never interpolated into SQL verbatim (AGENTS.md: SQL injection rule)
+var orderColumns = map[pb.OrderBy]string{
+	pb.OrderBy_verse:   "ms.verse",
+	pb.OrderBy_canto:   "ms.canto",
+	pb.OrderBy_chapter: "ms.chapter",
+	pb.OrderBy_date:    "m.occurrence_date",
+}
+
+var orderDirections = map[pb.Direction]string{
+	pb.Direction_ASC:  "ASC",
+	pb.Direction_DESC: "DESC",
+}
 
 type Database struct {
 	*sqlx.DB
@@ -84,6 +98,30 @@ const (
 			md.value 
 		FROM media_data md 
 		WHERE md.media_id = $1`
+
+	queryMediaTagsBatch = `
+		SELECT mt.media_id, t.id, t.name 
+		FROM media_tag mt
+		JOIN tag t ON t.id = mt.tag_id 
+		WHERE mt.media_id IN (?)`
+
+	queryMediaAttributesBatch = `
+		SELECT md.media_id, md.id, md.data_type, md.value 
+		FROM media_data md 
+		WHERE md.media_id IN (?)`
+
+	queryMediaScripturesBatch = `
+		SELECT 
+			ms.media_id,
+			s.id,
+			s."name",
+			s.description,
+			ms.canto,
+			ms.chapter,
+			ms.verse 
+		FROM media_scripture ms 
+		JOIN scripture s ON s.id = ms.scripture_id 
+		WHERE ms.media_id IN (?)`
 )
 
 func (d *Database) GetCollections(id uint64) ([]schema.Collection, error) {
@@ -203,24 +241,17 @@ func (d *Database) GetFilteredMediaItems(filter *pb.MediaFilter) ([]schema.Media
 		query += "AND m.text IS NOT NULL\n"
 	}
 
-	if filter.WithTranscript {
-		params["date_to"] = filter.DateTo.String()
-		query += "m.occurrence_date < :date_to\n"
-	}
-
-	// ordering and direction
+	// ordering and direction — whitelist only, never interpolate request strings into SQL
 	if filter.OrderBy != pb.OrderBy_none {
-		direction := pb.Direction_name[int32(filter.Direction)]
-		switch filter.OrderBy {
-		case pb.OrderBy_verse:
-			query += fmt.Sprintf("ORDER BY ms.verse %s\n", direction)
-		case pb.OrderBy_canto:
-			query += fmt.Sprintf("ORDER BY ms.canto %s\n", direction)
-		case pb.OrderBy_chapter:
-			query += fmt.Sprintf("ORDER BY ms.chapter %s\n", direction)
-		case pb.OrderBy_date:
-			query += fmt.Sprintf("ORDER BY m.occurrence_date %s\n", direction)
+		column, ok := orderColumns[filter.OrderBy]
+		if !ok {
+			return nil, fmt.Errorf("unknown order_by: %v", filter.OrderBy)
 		}
+		direction, ok := orderDirections[filter.Direction]
+		if !ok {
+			return nil, fmt.Errorf("unknown direction: %v", filter.Direction)
+		}
+		query += fmt.Sprintf("ORDER BY %s %s\n", column, direction)
 	}
 
 	// pagination
@@ -268,3 +299,93 @@ func (d *Database) GetMediaItemByID(id uint64) (*schema.Media, error) {
 	}
 	return &media, nil
 }
+
+func (d *Database) GetMediaTagsBatch(mediaIDs []uint64) (map[uint64][]*pb.Tag, error) {
+	if len(mediaIDs) == 0 {
+		return map[uint64][]*pb.Tag{}, nil
+	}
+	query, args, err := sqlx.In(queryMediaTagsBatch, mediaIDs)
+	if err != nil {
+		return nil, err
+	}
+	query = d.Rebind(query)
+
+	type tagRow struct {
+		MediaID uint64 `db:"media_id"`
+		schema.Tag
+	}
+	var rows []tagRow
+	if err := d.Select(&rows, query, args...); err != nil {
+		return nil, err
+	}
+
+	result := map[uint64][]*pb.Tag{}
+	for _, r := range rows {
+		result[r.MediaID] = append(result[r.MediaID], &pb.Tag{ID: uint64(r.ID), Name: r.Name})
+	}
+	return result, nil
+}
+
+func (d *Database) GetMediaAttributesBatch(mediaIDs []uint64) (map[uint64][]*pb.MediaAttribute, error) {
+	if len(mediaIDs) == 0 {
+		return map[uint64][]*pb.MediaAttribute{}, nil
+	}
+	query, args, err := sqlx.In(queryMediaAttributesBatch, mediaIDs)
+	if err != nil {
+		return nil, err
+	}
+	query = d.Rebind(query)
+
+	type attrRow struct {
+		MediaID uint64 `db:"media_id"`
+		schema.MediaAttribute
+	}
+	var rows []attrRow
+	if err := d.Select(&rows, query, args...); err != nil {
+		return nil, err
+	}
+
+	result := map[uint64][]*pb.MediaAttribute{}
+	for _, r := range rows {
+		result[r.MediaID] = append(result[r.MediaID], &pb.MediaAttribute{
+			ID:    uint64(r.ID.Uint32),
+			Type:  pb.MediaAttributeType(pb.MediaAttributeType_value[r.Type.String]),
+			Value: r.Value.String,
+		})
+	}
+	return result, nil
+}
+
+func (d *Database) GetMediaScripturesBatch(mediaIDs []uint64) (map[uint64][]*pb.MediaScripture, error) {
+	if len(mediaIDs) == 0 {
+		return map[uint64][]*pb.MediaScripture{}, nil
+	}
+	query, args, err := sqlx.In(queryMediaScripturesBatch, mediaIDs)
+	if err != nil {
+		return nil, err
+	}
+	query = d.Rebind(query)
+
+	type scriptureRow struct {
+		MediaID uint64 `db:"media_id"`
+		schema.MediaScripture
+	}
+	var rows []scriptureRow
+	if err := d.Select(&rows, query, args...); err != nil {
+		return nil, err
+	}
+
+	result := map[uint64][]*pb.MediaScripture{}
+	for _, r := range rows {
+		result[r.MediaID] = append(result[r.MediaID], &pb.MediaScripture{
+			Id:          uint64(r.ID.Uint32),
+			Name:        r.Name.String,
+			Description: r.Description.String,
+			Canto:       r.Canto.Int32,
+			Chapter:     r.Chapter.Int32,
+			Verse:       r.Verse.Int32,
+		})
+	}
+	return result, nil
+}
+

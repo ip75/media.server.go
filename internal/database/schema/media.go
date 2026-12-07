@@ -72,3 +72,4 @@ type FilteredMedia struct {
 	Chapter     pgtype.Int4 `db:"chapter"`
 	Verse       pgtype.Int4 `db:"verse"`
 }
+

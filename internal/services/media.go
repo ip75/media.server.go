@@ -3,7 +3,7 @@ package services
 import (
 	log "github.com/sirupsen/logrus"
 	pb "gitlab.com/bvgm/media-server/api/proto"
-	"gitlab.com/bvgm/media-server/pkg/database"
+	"gitlab.com/bvgm/media-server/internal/database"
 )
 
 type mediaServer struct {
@@ -25,9 +25,33 @@ func (m mediaServer) GetMediaListByFilter(filter *pb.MediaFilter, stream pb.Medi
 		return err
 	}
 
+	ids := make([]uint64, 0, len(mediaList))
 	for _, media := range mediaList {
+		ids = append(ids, uint64(media.ID.Uint32))
+	}
 
-		item, err := m.mediaDatabase.MediaToStream(&media)
+	tagsBatch, err := m.mediaDatabase.GetMediaTagsBatch(ids)
+	if err != nil {
+		log.Error("Get media tags batch: ", err)
+		return err
+	}
+	attributesBatch, err := m.mediaDatabase.GetMediaAttributesBatch(ids)
+	if err != nil {
+		log.Error("Get media attributes batch: ", err)
+		return err
+	}
+	scripturesBatch, err := m.mediaDatabase.GetMediaScripturesBatch(ids)
+	if err != nil {
+		log.Error("Get media scriptures batch: ", err)
+		return err
+	}
+
+	for _, media := range mediaList {
+		id := uint64(media.ID.Uint32)
+
+		item, err := m.mediaDatabase.MediaToStream(&media,
+			tagsBatch[id], attributesBatch[id], scripturesBatch[id],
+		)
 		if err != nil {
 			log.Error("Error occured when converting media to stream: ", err)
 			return err
@@ -53,9 +77,33 @@ func (m mediaServer) GetCollectionMedia(collectionID *pb.ID, stream pb.MediaServ
 
 	log.Info(len(mediaList), " media items retrieved from database")
 
+	ids := make([]uint64, 0, len(mediaList))
 	for _, media := range mediaList {
+		ids = append(ids, uint64(media.ID.Uint32))
+	}
 
-		item, err := m.mediaDatabase.MediaToStream(&media)
+	tagsBatch, err := m.mediaDatabase.GetMediaTagsBatch(ids)
+	if err != nil {
+		log.Error("Get media tags batch: ", err)
+		return err
+	}
+	attributesBatch, err := m.mediaDatabase.GetMediaAttributesBatch(ids)
+	if err != nil {
+		log.Error("Get media attributes batch: ", err)
+		return err
+	}
+	scripturesBatch, err := m.mediaDatabase.GetMediaScripturesBatch(ids)
+	if err != nil {
+		log.Error("Get media scriptures batch: ", err)
+		return err
+	}
+
+	for _, media := range mediaList {
+		id := uint64(media.ID.Uint32)
+
+		item, err := m.mediaDatabase.MediaToStream(&media,
+			tagsBatch[id], attributesBatch[id], scripturesBatch[id],
+		)
 		if err != nil {
 			log.Error("Error occured when converting media to stream: ", err)
 			return err
@@ -100,3 +148,4 @@ func (m mediaServer) GetCollections(collectionID *pb.ID, stream pb.MediaService_
 func (m mediaServer) mustEmbedUnimplementedMediaServiceServer() {
 
 }
+
