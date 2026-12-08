@@ -1,13 +1,14 @@
 package cmd
 
 import (
+	"log/slog"
 	"net"
+	"os"
 
-	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 	pb "gitlab.com/bvgm/media-server/api/proto"
-	"gitlab.com/bvgm/media-server/internal/env"
 	"gitlab.com/bvgm/media-server/internal/database"
+	"gitlab.com/bvgm/media-server/internal/env"
 	"gitlab.com/bvgm/media-server/internal/services"
 	"google.golang.org/grpc"
 )
@@ -21,7 +22,7 @@ var serveCmd = &cobra.Command{
 
         server serve`,
 	Run: func(cmd *cobra.Command, args []string) {
-		log.Print("Start goswami.ru server...")
+		slog.Info("start server")
 		launchServer()
 	},
 }
@@ -32,11 +33,7 @@ func init() {
 	serveCmd.PersistentFlags().String("background", "", "Run service in daemon mode")
 
 	// Here you will define your flags and configuration settings.
-	log.SetFormatter(&log.TextFormatter{
-		DisableColors: false,
-		FullTimestamp: true,
-		ForceColors:   true,
-	})
+	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo})))
 
 	// Cobra supports Persistent Flags which will work for this command
 	// and all subcommands, e.g.:
@@ -53,15 +50,15 @@ func launchServer() {
 	config := env.GetConfig()
 	listener, err := net.Listen("tcp", config.General.Listen)
 	if err != nil {
-		log.Fatalf("failed to listen: %v", err)
-		return
+		slog.Error("failed to listen", "error", err)
+		os.Exit(1)
 	}
 
 	// initialize database connection
 	var database database.Database
 	if err = database.Connect(config.PostgreSQL.DSN); err != nil {
-		log.Fatalf("Unable to connect to database: %v", err)
-		return
+		slog.Error("unable to connect to database", "error", err)
+		os.Exit(1)
 	}
 
 	var opts []grpc.ServerOption
@@ -71,14 +68,13 @@ func launchServer() {
 
 	go func() {
 		if err = grpcServer.Serve(listener); err != nil {
-			log.Fatalf("gRPC server is stoped: %v", err)
-			return
+			slog.Error("grpc server stopped", "error", err)
+			os.Exit(1)
 		}
 	}()
 
 	if err = services.NewMediaStreamer(&database, config).Serve(); err != nil {
-		log.Fatalf("Media streaming failed: %v", err)
-		return
+		slog.Error("media streaming failed", "error", err)
+		os.Exit(1)
 	}
 }
-

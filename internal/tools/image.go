@@ -2,11 +2,11 @@ package tools
 
 import (
 	"encoding/base64"
+	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
 
-	log "github.com/sirupsen/logrus"
 	"gitlab.com/bvgm/media-server/internal/env"
 )
 
@@ -17,7 +17,7 @@ func Base64Picture(imagePath string) string {
 
 	bytes, err := os.ReadFile(filepath.Join(path, imagePath))
 	if err != nil {
-		log.Warn("unable to read image file", err)
+		slog.Warn("unable to read image file", "path", imagePath, "error", err)
 		return base64Encoding
 	}
 
@@ -36,4 +36,3 @@ func Base64Picture(imagePath string) string {
 	base64Encoding += base64.StdEncoding.EncodeToString(bytes)
 	return base64Encoding
 }
-

@@ -1,7 +1,8 @@
 package services
 
 import (
-	log "github.com/sirupsen/logrus"
+	"log/slog"
+
 	pb "gitlab.com/bvgm/media-server/api/proto"
 	"gitlab.com/bvgm/media-server/internal/database"
 )
@@ -17,11 +18,11 @@ func NewMediaServer(db *database.Database) *mediaServer {
 }
 
 func (m mediaServer) GetMediaListByFilter(filter *pb.MediaFilter, stream pb.MediaService_GetMediaListByFilterServer) error {
-	log.Info("Get media list by filter")
+	slog.Info("get media list by filter")
 
 	mediaList, err := m.mediaDatabase.GetFilteredMediaItems(filter)
 	if err != nil {
-		log.Error("Get media list by filter: ", err)
+		slog.Error("get media list by filter", "error", err)
 		return err
 	}
 
@@ -32,17 +33,17 @@ func (m mediaServer) GetMediaListByFilter(filter *pb.MediaFilter, stream pb.Medi
 
 	tagsBatch, err := m.mediaDatabase.GetMediaTagsBatch(ids)
 	if err != nil {
-		log.Error("Get media tags batch: ", err)
+		slog.Error("get media tags batch", "error", err)
 		return err
 	}
 	attributesBatch, err := m.mediaDatabase.GetMediaAttributesBatch(ids)
 	if err != nil {
-		log.Error("Get media attributes batch: ", err)
+		slog.Error("get media attributes batch", "error", err)
 		return err
 	}
 	scripturesBatch, err := m.mediaDatabase.GetMediaScripturesBatch(ids)
 	if err != nil {
-		log.Error("Get media scriptures batch: ", err)
+		slog.Error("get media scriptures batch", "error", err)
 		return err
 	}
 
@@ -53,29 +54,32 @@ func (m mediaServer) GetMediaListByFilter(filter *pb.MediaFilter, stream pb.Medi
 			tagsBatch[id], attributesBatch[id], scripturesBatch[id],
 		)
 		if err != nil {
-			log.Error("Error occured when converting media to stream: ", err)
+			slog.Error("convert media to stream", "error", err)
 			return err
 		}
 
 		err = stream.Send(item)
 		if err != nil {
-			log.Error("Send stream item failed: ", err)
+			slog.Error("send stream item failed", "error", err)
 			return err
 		}
 	}
+
+	slog.Info("media list sent", "count", len(mediaList))
+
 	return nil
 }
 
 func (m mediaServer) GetCollectionMedia(collectionID *pb.ID, stream pb.MediaService_GetCollectionMediaServer) error {
-	log.Info("Get media list of specified collection")
+	slog.Info("get media list of specified collection")
 
 	mediaList, err := m.mediaDatabase.GetCollectionMediaItems(collectionID.ID)
 	if err != nil {
-		log.Error("Get media list by collection ID: ", err)
+		slog.Error("get media list by collection id", "error", err)
 		return err
 	}
 
-	log.Info(len(mediaList), " media items retrieved from database")
+	slog.Info("media items retrieved", "count", len(mediaList))
 
 	ids := make([]uint64, 0, len(mediaList))
 	for _, media := range mediaList {
@@ -84,17 +88,17 @@ func (m mediaServer) GetCollectionMedia(collectionID *pb.ID, stream pb.MediaServ
 
 	tagsBatch, err := m.mediaDatabase.GetMediaTagsBatch(ids)
 	if err != nil {
-		log.Error("Get media tags batch: ", err)
+		slog.Error("get media tags batch", "error", err)
 		return err
 	}
 	attributesBatch, err := m.mediaDatabase.GetMediaAttributesBatch(ids)
 	if err != nil {
-		log.Error("Get media attributes batch: ", err)
+		slog.Error("get media attributes batch", "error", err)
 		return err
 	}
 	scripturesBatch, err := m.mediaDatabase.GetMediaScripturesBatch(ids)
 	if err != nil {
-		log.Error("Get media scriptures batch: ", err)
+		slog.Error("get media scriptures batch", "error", err)
 		return err
 	}
 
@@ -105,13 +109,13 @@ func (m mediaServer) GetCollectionMedia(collectionID *pb.ID, stream pb.MediaServ
 			tagsBatch[id], attributesBatch[id], scripturesBatch[id],
 		)
 		if err != nil {
-			log.Error("Error occured when converting media to stream: ", err)
+			slog.Error("convert media to stream", "error", err)
 			return err
 		}
 
 		err = stream.Send(item)
 		if err != nil {
-			log.Error("Send stream item failed: ", err)
+			slog.Error("send stream item failed", "error", err)
 			return err
 		}
 	}
@@ -120,11 +124,11 @@ func (m mediaServer) GetCollectionMedia(collectionID *pb.ID, stream pb.MediaServ
 }
 
 func (m mediaServer) GetCollections(collectionID *pb.ID, stream pb.MediaService_GetCollectionsServer) error {
-	log.Info("Get collection list by ID: ", collectionID.ID)
+	slog.Info("get collection list by id", "collection_id", collectionID.ID)
 
 	collections, err := m.mediaDatabase.GetCollections(collectionID.ID)
 	if err != nil {
-		log.Error("Get collection list by ID: ", err)
+		slog.Error("get collection list by id", "error", err)
 		return err
 	}
 
@@ -132,13 +136,13 @@ func (m mediaServer) GetCollections(collectionID *pb.ID, stream pb.MediaService_
 
 		item, err := m.mediaDatabase.CollectionToStream(&collection)
 		if err != nil {
-			log.Error("Convert collection failed: ", err)
+			slog.Error("convert collection failed", "error", err)
 			return err
 		}
 
 		err = stream.Send(item)
 		if err != nil {
-			log.Error("Send stream item failed: ", err)
+			slog.Error("send stream item failed", "error", err)
 			return err
 		}
 	}
@@ -148,4 +152,3 @@ func (m mediaServer) GetCollections(collectionID *pb.ID, stream pb.MediaService_
 func (m mediaServer) mustEmbedUnimplementedMediaServiceServer() {
 
 }
-

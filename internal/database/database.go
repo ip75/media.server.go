@@ -2,8 +2,9 @@ package database
 
 import (
 	"fmt"
+	"log/slog"
+	"os"
 
-	log "github.com/sirupsen/logrus"
 	pb "gitlab.com/bvgm/media-server/api/proto"
 	"gitlab.com/bvgm/media-server/internal/database/schema"
 
@@ -39,7 +40,8 @@ func (d *Database) Connect(dsn string) error {
 
 	sql, err := sqlx.Connect("pgx", dsn)
 	if err != nil {
-		log.Fatalln("Unable to connect to database: ", dsn, err)
+		slog.Error("unable to connect to database", "error", err)
+		os.Exit(1)
 	}
 	d.DB = sql
 
@@ -388,4 +390,3 @@ func (d *Database) GetMediaScripturesBatch(mediaIDs []uint64) (map[uint64][]*pb.
 	}
 	return result, nil
 }
-

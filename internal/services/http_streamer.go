@@ -2,6 +2,7 @@ package services
 
 import (
 	"errors"
+	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -9,9 +10,8 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
-	log "github.com/sirupsen/logrus"
-	"gitlab.com/bvgm/media-server/internal/env"
 	"gitlab.com/bvgm/media-server/internal/database"
+	"gitlab.com/bvgm/media-server/internal/env"
 )
 
 type MediaStreamer struct {
@@ -47,17 +47,17 @@ func (ms *MediaStreamer) Serve() error {
 func (ms *MediaStreamer) MediaItemStreamHandler(w http.ResponseWriter, req *http.Request) {
 
 	if req.Method != http.MethodGet {
-		log.Warn("Someone requests '", req.Method, "' instead of GET: ", req.URL.RequestURI())
+		slog.Warn("unexpected method", "method", req.Method, "uri", req.URL.RequestURI())
 	}
 
 	vars := mux.Vars(req)
 	mediaID := vars["ID"]
 
-	log.Info("let's make stream for: " + mediaID)
+	slog.Info("stream requested", "media_id", mediaID)
 
 	id, err := strconv.ParseUint(mediaID, 10, 64)
 	if err != nil {
-		log.Errorf("Parsing media ID '%s' failed: %v", mediaID, err)
+		slog.Error("parse media id failed", "media_id", mediaID, "error", err)
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
@@ -65,13 +65,13 @@ func (ms *MediaStreamer) MediaItemStreamHandler(w http.ResponseWriter, req *http
 	// find filename in database by ID
 	media, err := ms.mediaDatabase.GetMediaItemByID(id)
 	if err != nil {
-		log.Errorf("Unable to find media with ID '%s': %v", mediaID, err)
+		slog.Error("media not found", "media_id", mediaID, "error", err)
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
 
 	if !media.OccurrenceDate.Valid {
-		log.Errorf("media file %s (%s) : no occurrence date in database", media.FileUrl.String, mediaID)
+		slog.Error("media has no occurrence date", "media_id", mediaID, "file", media.FileUrl.String)
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
@@ -80,7 +80,7 @@ func (ms *MediaStreamer) MediaItemStreamHandler(w http.ResponseWriter, req *http
 	pathMediaFile := filepath.Join(ms.config.General.MediaPath, media.Type.String, media.OccurrenceDate.Time.Format("2006/01"), media.FileUrl.String)
 
 	if _, err := os.Stat(pathMediaFile); errors.Is(err, os.ErrNotExist) {
-		log.Errorf("Unable to find media file '%s': %v", pathMediaFile, err)
+		slog.Error("media file not found", "path", pathMediaFile, "error", err)
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
@@ -89,6 +89,5 @@ func (ms *MediaStreamer) MediaItemStreamHandler(w http.ResponseWriter, req *http
 
 	// find url by ID and ServeFile.
 	http.ServeFile(w, req, pathMediaFile)
-	log.Info("media file '" + pathMediaFile + "' served")
+	slog.Info("media file served", "path", pathMediaFile)
 }
-

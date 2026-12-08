@@ -1,10 +1,10 @@
 package database
 
 import (
+	"log/slog"
 	"sync"
 	"time"
 
-	log "github.com/sirupsen/logrus"
 	"gitlab.com/bvgm/media-server/internal/database/schema"
 )
 
@@ -33,36 +33,28 @@ func (d *Database) updateChache() error {
 
 	var err error
 	if err = d.Select(&d.Scriptures, "SELECT * FROM scripture ORDER BY id"); err != nil {
-		log.WithFields(log.Fields{
-			"error": err,
-			"cache": "scriptures",
-		}).Error("Unable to update cache")
+		slog.Error("unable to update cache", "cache", "scriptures", "error", err)
+	} else {
+		slog.Info("cache updated", "cache", "scriptures")
 	}
-	log.Info("Cache of scriptures updated successfully")
 
 	if err = d.Select(&d.Tags, "SELECT * FROM tag ORDER BY id"); err != nil {
-		log.WithFields(log.Fields{
-			"error": err,
-			"cache": "tags",
-		}).Error("Unable to update cache")
+		slog.Error("unable to update cache", "cache", "tags", "error", err)
+	} else {
+		slog.Info("cache updated", "cache", "tags")
 	}
-	log.Info("Cache of tags updated successfully")
 
 	if err = d.Select(&d.Locations, "SELECT * FROM location ORDER BY id"); err != nil {
-		log.WithFields(log.Fields{
-			"error": err,
-			"cache": "locations",
-		}).Error("Unable to update cache")
+		slog.Error("unable to update cache", "cache", "locations", "error", err)
+	} else {
+		slog.Info("cache updated", "cache", "locations")
 	}
-	log.Info("Cache of locations updated successfully")
 
 	if err = d.Select(&d.Categories, "SELECT * FROM category ORDER BY id"); err != nil {
-		log.WithFields(log.Fields{
-			"error": err,
-			"cache": "categories",
-		}).Error("Unable to update cache")
+		slog.Error("unable to update cache", "cache", "categories", "error", err)
+	} else {
+		slog.Info("cache updated", "cache", "categories")
 	}
-	log.Info("Cache of categories updated successfully")
 	return err
 }
 
@@ -102,4 +94,3 @@ func (cache *DictionaryCache) FindTags(IDs []uint32) *[]schema.Tag {
 	}
 	return &tags
 }
-
