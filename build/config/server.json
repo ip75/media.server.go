@@ -4,7 +4,9 @@
         "listen": ":30000",
         "assets_path": "testing/assets/",
 		"media_path": "testing",
-        "streamer": ":40000"
+        "streamer": ":40000",
+        "version": "dev",
+        "audio_stream_base_url": "http://localhost:40000"
     },
     "postgresql": {
         "dsn" : "postgres://www:www@10.108.3.1:5432/bvg?sslmode=disable",

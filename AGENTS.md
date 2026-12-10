@@ -6,7 +6,7 @@
 
 Go server for a media (audio/lecture) collection.
 
-- **gRPC API** defined in `.proto` files managed with **buf**: `MediaService` (filtered media search, collections, collection media) and `UserService` (login, registration, history, user deletion).
+- **gRPC API** defined in `.proto` files managed with **buf**: `MediaService` (filtered media search, collections, collection media), `UserService` (login, registration, history, user deletion), and `ConfigService` (`GetConfig` returns server settings for client bootstrap: server version, audio stream base URL).
 - **HTTP file serving** of audio via `http.ServeContent` (Range requests, seeking).
 - The only consumer is an **Android client in a separate repository**. It generates its code from the same protos, so every API change affects it.
 
@@ -45,6 +45,18 @@ I am an experienced backend engineer (Go, C/C++, assembly). Skip Go and gRPC bas
 - gRPC reflection: `TODO(owner): enabled in dev only?`
 
 ## HTTP file serving
+
+### URL layout (implemented in `internal/services/http_streamer.go`)
+
+- One route only: `GET /audio/{ID}` on a **separate HTTP server** listening on `General.Streamer`, not on the gRPC `General.Listen` address.
+- `{ID}` is the numeric `MediaItem.ID`. A non-numeric ID, an unknown ID, or a media item without `occurrence_date` returns `404`.
+- `MediaItem.file_url` is a **legacy-named field**: it used to hold a URL, and after the code changed the name stayed. Today it holds a **bare file name only** (one path segment). Do not rename it and do not "restore" URL semantics — deployed clients and the SPA still read the same field. It is not a URL and not a path relative to the media root; the client must not fetch it directly.
+- Pending rename (owner decision): once the SPA that still reads this field is retired, rename `file_url` → `file_name`. This is a breaking proto change — Kotlin and Go regeneration, client mappers, `buf breaking` baseline — so it needs a coordinated client release, and not before the SPA is gone.
+- The file served for an ID is resolved on the server:
+  `filepath.Join(MediaPath, media.Type, occurrence_date.Format("2006/01"), file_url)`
+  i.e. on disk: `{MediaPath}/{type}/{yyyy}/{mm}/{file_url}`.
+- So the public URL a client uses is always `{audio_stream_base_url}/audio/{MediaItem.ID}`. `audio_stream_base_url` comes from `ConfigService.GetConfig` (no trailing slash); the client builds the URL from the media ID alone (no URL/path field in the message).
+- Route, ID semantics, and path layout are a contract with the deployed Android client: changing them requires a coordinated client release.
 
 - Always `http.ServeContent` (or `ServeFile`) so Range, `If-Range`, `If-Modified-Since`, and HEAD work. Never copy the file with `io.Copy` by hand.
 - Resolve the file path **only from the media ID via the database**, never from a path in the request (path traversal). Close the file handle.

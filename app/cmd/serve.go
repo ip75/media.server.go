@@ -65,6 +65,7 @@ func launchServer() {
 	grpcServer := grpc.NewServer(opts...)
 	pb.RegisterMediaServiceServer(grpcServer, services.NewMediaServer(&database))
 	pb.RegisterUserServiceServer(grpcServer, services.NewUserServer(&database))
+	pb.RegisterConfigServiceServer(grpcServer, services.NewConfigServer(config))
 
 	go func() {
 		if err = grpcServer.Serve(listener); err != nil {

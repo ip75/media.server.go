@@ -1671,6 +1671,97 @@ func (x *Token) GetToken() []byte {
 	return nil
 }
 
+type GetConfigRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetConfigRequest) Reset() {
+	*x = GetConfigRequest{}
+	mi := &file_server_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetConfigRequest) ProtoMessage() {}
+
+func (x *GetConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_server_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetConfigRequest.ProtoReflect.Descriptor instead.
+func (*GetConfigRequest) Descriptor() ([]byte, []int) {
+	return file_server_proto_rawDescGZIP(), []int{15}
+}
+
+type GetConfigResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Server semantic version, for example "1.2.3".
+	ServerVersion string `protobuf:"bytes,1,opt,name=server_version,json=serverVersion,proto3" json:"server_version,omitempty"`
+	// Base URL of the audio streamer (scheme + host[:port]), no trailing slash.
+	// Client builds stream URL as: {audio_stream_base_url}/audio/{media_id}.
+	AudioStreamBaseUrl string `protobuf:"bytes,2,opt,name=audio_stream_base_url,json=audioStreamBaseUrl,proto3" json:"audio_stream_base_url,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *GetConfigResponse) Reset() {
+	*x = GetConfigResponse{}
+	mi := &file_server_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetConfigResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetConfigResponse) ProtoMessage() {}
+
+func (x *GetConfigResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_server_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetConfigResponse.ProtoReflect.Descriptor instead.
+func (*GetConfigResponse) Descriptor() ([]byte, []int) {
+	return file_server_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *GetConfigResponse) GetServerVersion() string {
+	if x != nil {
+		return x.ServerVersion
+	}
+	return ""
+}
+
+func (x *GetConfigResponse) GetAudioStreamBaseUrl() string {
+	if x != nil {
+		return x.AudioStreamBaseUrl
+	}
+	return ""
+}
+
 var File_server_proto protoreflect.FileDescriptor
 
 const file_server_proto_rawDesc = "" +
@@ -1819,7 +1910,11 @@ const file_server_proto_rawDesc = "" +
 	"\x04user\x18\x01 \x01(\tR\x04user\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\"\x1d\n" +
 	"\x05Token\x12\x14\n" +
-	"\x05token\x18\x01 \x01(\fR\x05token*;\n" +
+	"\x05token\x18\x01 \x01(\fR\x05token\"\x12\n" +
+	"\x10GetConfigRequest\"m\n" +
+	"\x11GetConfigResponse\x12%\n" +
+	"\x0eserver_version\x18\x01 \x01(\tR\rserverVersion\x121\n" +
+	"\x15audio_stream_base_url\x18\x02 \x01(\tR\x12audioStreamBaseUrl*;\n" +
 	"\x10CollectionSource\x12\v\n" +
 	"\alecture\x10\x00\x12\x0e\n" +
 	"\n" +
@@ -1855,7 +1950,9 @@ const file_server_proto_rawDesc = "" +
 	"\x11AddMediaToHistory\x12\f.media.v1.ID\x1a\x1a.google.protobuf.BoolValue\"\x00\x12:\n" +
 	"\x0eGetUserHistory\x12\x0f.media.v1.Token\x1a\x13.media.v1.MediaItem\"\x000\x01\x12:\n" +
 	"\n" +
-	"DeleteUser\x12\x0e.media.v1.User\x1a\x1a.google.protobuf.BoolValue\"\x00B3\n" +
+	"DeleteUser\x12\x0e.media.v1.User\x1a\x1a.google.protobuf.BoolValue\"\x002W\n" +
+	"\rConfigService\x12F\n" +
+	"\tGetConfig\x12\x1a.media.v1.GetConfigRequest\x1a\x1b.media.v1.GetConfigResponse\"\x00B3\n" +
 	"\asu.bvgmP\x01Z&gitlab.com/bvgm/media-server/api/protob\x06proto3"
 
 var (
@@ -1871,7 +1968,7 @@ func file_server_proto_rawDescGZIP() []byte {
 }
 
 var file_server_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_server_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_server_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_server_proto_goTypes = []any{
 	(CollectionSource)(0),         // 0: media.v1.CollectionSource
 	(OrderBy)(0),                  // 1: media.v1.OrderBy
@@ -1894,39 +1991,41 @@ var file_server_proto_goTypes = []any{
 	(*Role)(nil),                  // 18: media.v1.Role
 	(*Credentials)(nil),           // 19: media.v1.Credentials
 	(*Token)(nil),                 // 20: media.v1.Token
-	(*timestamppb.Timestamp)(nil), // 21: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),   // 22: google.protobuf.Duration
-	(*wrapperspb.BoolValue)(nil),  // 23: google.protobuf.BoolValue
+	(*GetConfigRequest)(nil),      // 21: media.v1.GetConfigRequest
+	(*GetConfigResponse)(nil),     // 22: media.v1.GetConfigResponse
+	(*timestamppb.Timestamp)(nil), // 23: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),   // 24: google.protobuf.Duration
+	(*wrapperspb.BoolValue)(nil),  // 25: google.protobuf.BoolValue
 }
 var file_server_proto_depIdxs = []int32{
 	0,  // 0: media.v1.Collection.source:type_name -> media.v1.CollectionSource
 	10, // 1: media.v1.Collection.category:type_name -> media.v1.Category
 	14, // 2: media.v1.Collection.scripture:type_name -> media.v1.Scripture
-	21, // 3: media.v1.Collection.date_from:type_name -> google.protobuf.Timestamp
-	21, // 4: media.v1.Collection.date_to:type_name -> google.protobuf.Timestamp
+	23, // 3: media.v1.Collection.date_from:type_name -> google.protobuf.Timestamp
+	23, // 4: media.v1.Collection.date_to:type_name -> google.protobuf.Timestamp
 	3,  // 5: media.v1.Collection.language:type_name -> media.v1.Language
 	1,  // 6: media.v1.Collection.orderby:type_name -> media.v1.OrderBy
 	2,  // 7: media.v1.Collection.direction:type_name -> media.v1.Direction
 	12, // 8: media.v1.Collection.location:type_name -> media.v1.Location
 	5,  // 9: media.v1.MediaFilter.type:type_name -> media.v1.MediaType
-	21, // 10: media.v1.MediaFilter.date_from:type_name -> google.protobuf.Timestamp
-	21, // 11: media.v1.MediaFilter.date_to:type_name -> google.protobuf.Timestamp
+	23, // 10: media.v1.MediaFilter.date_from:type_name -> google.protobuf.Timestamp
+	23, // 11: media.v1.MediaFilter.date_to:type_name -> google.protobuf.Timestamp
 	1,  // 12: media.v1.MediaFilter.order_by:type_name -> media.v1.OrderBy
 	2,  // 13: media.v1.MediaFilter.direction:type_name -> media.v1.Direction
 	5,  // 14: media.v1.MediaItem.type:type_name -> media.v1.MediaType
-	21, // 15: media.v1.MediaItem.occurrence_date:type_name -> google.protobuf.Timestamp
-	21, // 16: media.v1.MediaItem.issue_date:type_name -> google.protobuf.Timestamp
+	23, // 15: media.v1.MediaItem.occurrence_date:type_name -> google.protobuf.Timestamp
+	23, // 16: media.v1.MediaItem.issue_date:type_name -> google.protobuf.Timestamp
 	10, // 17: media.v1.MediaItem.category:type_name -> media.v1.Category
 	12, // 18: media.v1.MediaItem.location:type_name -> media.v1.Location
-	22, // 19: media.v1.MediaItem.duration:type_name -> google.protobuf.Duration
+	24, // 19: media.v1.MediaItem.duration:type_name -> google.protobuf.Duration
 	3,  // 20: media.v1.MediaItem.language:type_name -> media.v1.Language
 	11, // 21: media.v1.MediaItem.transcript:type_name -> media.v1.Transcript
 	13, // 22: media.v1.MediaItem.scriptures:type_name -> media.v1.MediaScripture
 	15, // 23: media.v1.MediaItem.attributes:type_name -> media.v1.MediaAttribute
 	16, // 24: media.v1.MediaItem.tags:type_name -> media.v1.Tag
-	21, // 25: media.v1.Transcript.published:type_name -> google.protobuf.Timestamp
+	23, // 25: media.v1.Transcript.published:type_name -> google.protobuf.Timestamp
 	4,  // 26: media.v1.MediaAttribute.type:type_name -> media.v1.MediaAttributeType
-	21, // 27: media.v1.User.birth_date:type_name -> google.protobuf.Timestamp
+	23, // 27: media.v1.User.birth_date:type_name -> google.protobuf.Timestamp
 	18, // 28: media.v1.User.roles:type_name -> media.v1.Role
 	7,  // 29: media.v1.User.collections:type_name -> media.v1.Collection
 	8,  // 30: media.v1.MediaService.GetMediaListByFilter:input_type -> media.v1.MediaFilter
@@ -1937,16 +2036,18 @@ var file_server_proto_depIdxs = []int32{
 	6,  // 35: media.v1.UserService.AddMediaToHistory:input_type -> media.v1.ID
 	20, // 36: media.v1.UserService.GetUserHistory:input_type -> media.v1.Token
 	17, // 37: media.v1.UserService.DeleteUser:input_type -> media.v1.User
-	9,  // 38: media.v1.MediaService.GetMediaListByFilter:output_type -> media.v1.MediaItem
-	7,  // 39: media.v1.MediaService.GetCollections:output_type -> media.v1.Collection
-	9,  // 40: media.v1.MediaService.GetCollectionMedia:output_type -> media.v1.MediaItem
-	20, // 41: media.v1.UserService.LogIn:output_type -> media.v1.Token
-	17, // 42: media.v1.UserService.RegisterUser:output_type -> media.v1.User
-	23, // 43: media.v1.UserService.AddMediaToHistory:output_type -> google.protobuf.BoolValue
-	9,  // 44: media.v1.UserService.GetUserHistory:output_type -> media.v1.MediaItem
-	23, // 45: media.v1.UserService.DeleteUser:output_type -> google.protobuf.BoolValue
-	38, // [38:46] is the sub-list for method output_type
-	30, // [30:38] is the sub-list for method input_type
+	21, // 38: media.v1.ConfigService.GetConfig:input_type -> media.v1.GetConfigRequest
+	9,  // 39: media.v1.MediaService.GetMediaListByFilter:output_type -> media.v1.MediaItem
+	7,  // 40: media.v1.MediaService.GetCollections:output_type -> media.v1.Collection
+	9,  // 41: media.v1.MediaService.GetCollectionMedia:output_type -> media.v1.MediaItem
+	20, // 42: media.v1.UserService.LogIn:output_type -> media.v1.Token
+	17, // 43: media.v1.UserService.RegisterUser:output_type -> media.v1.User
+	25, // 44: media.v1.UserService.AddMediaToHistory:output_type -> google.protobuf.BoolValue
+	9,  // 45: media.v1.UserService.GetUserHistory:output_type -> media.v1.MediaItem
+	25, // 46: media.v1.UserService.DeleteUser:output_type -> google.protobuf.BoolValue
+	22, // 47: media.v1.ConfigService.GetConfig:output_type -> media.v1.GetConfigResponse
+	39, // [39:48] is the sub-list for method output_type
+	30, // [30:39] is the sub-list for method input_type
 	30, // [30:30] is the sub-list for extension type_name
 	30, // [30:30] is the sub-list for extension extendee
 	0,  // [0:30] is the sub-list for field type_name
@@ -1963,9 +2064,9 @@ func file_server_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_server_proto_rawDesc), len(file_server_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   15,
+			NumMessages:   17,
 			NumExtensions: 0,
-			NumServices:   2,
+			NumServices:   3,
 		},
 		GoTypes:           file_server_proto_goTypes,
 		DependencyIndexes: file_server_proto_depIdxs,

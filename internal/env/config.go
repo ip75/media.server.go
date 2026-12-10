@@ -3,10 +3,12 @@ package env
 // Config defines the configuration structure.
 type Config struct {
 	General struct {
-		Listen     string `mapstructure:"listen"`
-		AssetsPath string `mapstructure:"assets_path"`
-		MediaPath  string `mapstructure:"media_path"`
-		Streamer   string `mapstructure:"streamer"`
+		Listen             string `mapstructure:"listen"`
+		AssetsPath         string `mapstructure:"assets_path"`
+		MediaPath          string `mapstructure:"media_path"`
+		Streamer           string `mapstructure:"streamer"`
+		Version            string `mapstructure:"version"`
+		AudioStreamBaseURL string `mapstructure:"audio_stream_base_url"`
 	} `mapstructure:"general"`
 
 	PostgreSQL struct {
