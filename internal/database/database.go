@@ -167,7 +167,7 @@ func (d *Database) GetFilteredMediaItems(filter *pb.MediaFilter) ([]schema.Media
 		WHERE
 		`
 
-	params := make(map[string]interface{})
+	params := make(map[string]any)
 
 	params["type"] = pb.MediaType_name[int32(filter.Type)]
 	query += "m.type = :type\n"
