@@ -99,11 +99,18 @@ func initConfig() {
 	// If a config file is found, read it in.
 	if err := viper.ReadInConfig(); err == nil {
 		fmt.Fprintln(os.Stderr, "Using config file: ", viper.ConfigFileUsed())
+	} else {
+		fmt.Fprintln(os.Stderr, "config read error: ", err)
 	}
 
 	err := viper.Unmarshal(env.GetConfig())
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "unable to initialize config, ", err)
 	}
+
+	cfg := env.GetConfig()
+	fmt.Fprintf(os.Stderr, "config loaded: listen=%q streamer=%q media_path=%q assets_path=%q version=%q audio_stream_base_url=%q pg_dsn_set=%t\n",
+		cfg.General.Listen, cfg.General.Streamer, cfg.General.MediaPath, cfg.General.AssetsPath,
+		cfg.General.Version, cfg.General.AudioStreamBaseURL, cfg.PostgreSQL.DSN != "")
 
 }
