@@ -57,7 +57,7 @@ func launchServer() {
 	// initialize database connection
 	var database database.Database
 	if err = database.Connect(config.PostgreSQL.DSN); err != nil {
-		slog.Error("unable to connect to database", "error", err)
+		slog.Error("unable to connect to database", "DSN", config.PostgreSQL.DSN, "error", err)
 		os.Exit(1)
 	}
 

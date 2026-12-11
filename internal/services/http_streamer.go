@@ -77,7 +77,7 @@ func (ms *MediaStreamer) MediaItemStreamHandler(w http.ResponseWriter, req *http
 	}
 
 	// generate full path to serve it to client
-	pathMediaFile := filepath.Join(ms.config.General.MediaPath, media.Type.String, media.OccurrenceDate.Time.Format("2006/01"), media.FileUrl.String)
+	pathMediaFile := filepath.Join(ms.config.General.MediaPath, media.OccurrenceDate.Time.Format("2006/01"), media.FileUrl.String)
 
 	if _, err := os.Stat(pathMediaFile); errors.Is(err, os.ErrNotExist) {
 		slog.Error("media file not found", "path", pathMediaFile, "error", err)
