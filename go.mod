@@ -1,6 +1,6 @@
 module gitlab.com/bvgm/media-server
 
-go 1.21
+go 1.27
 
 require (
 	github.com/gorilla/mux v1.8.0
