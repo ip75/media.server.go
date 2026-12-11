@@ -85,9 +85,12 @@ func (ms *MediaStreamer) MediaItemStreamHandler(w http.ResponseWriter, req *http
 		return
 	}
 
-	w.WriteHeader(http.StatusOK)
+	// Long tracks: clear write deadline so WriteTimeout does not cut playback.
+	if err := http.NewResponseController(w).SetWriteDeadline(time.Time{}); err != nil {
+		slog.Warn("clear write deadline failed", "media_id", mediaID, "error", err)
+	}
 
-	// find url by ID and ServeFile.
+	// ServeFile sets status/headers (200 or 206 for Range) and handles Range/If-Range.
 	http.ServeFile(w, req, pathMediaFile)
 	slog.Info("media file served", "path", pathMediaFile)
 }
