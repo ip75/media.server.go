@@ -18,7 +18,7 @@ func NewMediaServer(db *database.Database) *mediaServer {
 }
 
 func (m mediaServer) GetMediaListByFilter(filter *pb.MediaFilter, stream pb.MediaService_GetMediaListByFilterServer) error {
-	slog.Info("get media list by filter")
+	slog.Info("get media list by filter", "filter", filter)
 
 	mediaList, err := m.mediaDatabase.GetFilteredMediaItems(filter)
 	if err != nil {
