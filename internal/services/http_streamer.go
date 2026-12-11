@@ -95,7 +95,7 @@ func (ms *MediaStreamer) MediaItemStreamHandler(w http.ResponseWriter, req *http
 	case ".flac":
 		w.Header().Set("Content-Type", "audio/flac")
 	case ".opus":
-		w.Header().Set("Content-Type", "audio/ogg")
+		w.Header().Set("Content-Type", "audio/ogg; codecs=opus")
 	case ".m4a":
 		w.Header().Set("Content-Type", "audio/mp4")
 	}

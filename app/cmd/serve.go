@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"regexp"
 
 	"github.com/spf13/cobra"
 	pb "gitlab.com/bvgm/media-server/api/proto"
@@ -45,18 +46,24 @@ func init() {
 	// serveCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
 }
 
+var dsnPasswordKV = regexp.MustCompile(`(?i)(\bpassword\s*=\s*)([^\s]+)`)
+
 func redactDSN(dsn string) string {
 	u, err := url.Parse(dsn)
+	if err == nil && u.Scheme != "" && u.User != nil {
+		if _, ok := u.User.Password(); ok {
+			return u.Redacted()
+		}
+		return u.String()
+	}
+	// key=value DSN form: mask password=...
+	if loc := dsnPasswordKV.FindStringSubmatchIndex(dsn); loc != nil {
+		return dsn[:loc[4]] + "*****" + dsn[loc[5]:]
+	}
 	if err != nil {
 		return "<invalid-dsn>"
 	}
-	if u.User == nil {
-		return dsn
-	}
-	if _, ok := u.User.Password(); ok {
-		u.User = url.UserPassword(u.User.Username(), "*****")
-	}
-	return u.String()
+	return dsn
 }
 
 func launchServer() {
