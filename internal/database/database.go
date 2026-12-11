@@ -3,7 +3,6 @@ package database
 import (
 	"fmt"
 	"log/slog"
-	"os"
 
 	pb "gitlab.com/bvgm/media-server/api/proto"
 	"gitlab.com/bvgm/media-server/internal/database/schema"
@@ -41,7 +40,7 @@ func (d *Database) Connect(dsn string) error {
 	sql, err := sqlx.Connect("pgx", dsn)
 	if err != nil {
 		slog.Error("unable to connect to database", "error", err)
-		os.Exit(1)
+		return err
 	}
 	d.DB = sql
 
