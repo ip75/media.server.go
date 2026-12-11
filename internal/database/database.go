@@ -152,8 +152,37 @@ func (d *Database) GetCollectionMediaItems(collectionID uint64) ([]schema.Media,
 
 // show http://jmoiron.github.io/sqlx/ to operate with sqlx
 func (d *Database) GetFilteredMediaItems(filter *pb.MediaFilter) ([]schema.Media, error) {
-	filtered := []schema.FilteredMedia{}
+	query, params, err := buildFilteredMediaItemsQuery(filter)
+	if err != nil {
+		return nil, err
+	}
 
+	query, args, err := sqlx.Named(query, params)
+	if err != nil {
+		return nil, err
+	}
+
+	query, args, err = sqlx.In(query, args...)
+	if err != nil {
+		return nil, err
+	}
+
+	query = d.Rebind(query)
+
+	filtered := []schema.FilteredMedia{}
+	if err := d.Select(&filtered, query, args...); err != nil {
+		return nil, err
+	}
+
+	var result []schema.Media
+	for _, m := range filtered {
+		result = append(result, m.Media)
+	}
+
+	return result, nil
+}
+
+func buildFilteredMediaItemsQuery(filter *pb.MediaFilter) (string, map[string]any, error) {
 	query := `
 		SELECT 
 			DISTINCT m.*, ms.canto, ms.chapter, ms.verse, ms.scripture_id
@@ -224,12 +253,12 @@ func (d *Database) GetFilteredMediaItems(filter *pb.MediaFilter) ([]schema.Media
 
 	// date filter
 	if filter.DateFrom != nil {
-		params["date_from"] = filter.DateFrom.String()
+		params["date_from"] = filter.DateFrom.AsTime()
 		query += "AND m.occurrence_date > :date_from\n"
 	}
 
 	if filter.DateTo != nil {
-		params["date_to"] = filter.DateTo.String()
+		params["date_to"] = filter.DateTo.AsTime()
 		query += "AND m.occurrence_date < :date_to\n"
 	}
 
@@ -246,11 +275,11 @@ func (d *Database) GetFilteredMediaItems(filter *pb.MediaFilter) ([]schema.Media
 	if filter.OrderBy != pb.OrderBy_none {
 		column, ok := orderColumns[filter.OrderBy]
 		if !ok {
-			return nil, fmt.Errorf("unknown order_by: %v", filter.OrderBy)
+			return "", nil, fmt.Errorf("unknown order_by: %v", filter.OrderBy)
 		}
 		direction, ok := orderDirections[filter.Direction]
 		if !ok {
-			return nil, fmt.Errorf("unknown direction: %v", filter.Direction)
+			return "", nil, fmt.Errorf("unknown direction: %v", filter.Direction)
 		}
 		query += fmt.Sprintf("ORDER BY %s %s\n", column, direction)
 	}
@@ -266,28 +295,7 @@ func (d *Database) GetFilteredMediaItems(filter *pb.MediaFilter) ([]schema.Media
 	query += "LIMIT :limit\n"
 	params["limit"] = filter.PageSize
 
-	query, args, err := sqlx.Named(query, params)
-	if err != nil {
-		return nil, err
-	}
-
-	query, args, err = sqlx.In(query, args...)
-	if err != nil {
-		return nil, err
-	}
-
-	query = d.Rebind(query)
-
-	if err := d.Select(&filtered, query, args...); err != nil {
-		return nil, err
-	}
-
-	var result []schema.Media
-	for _, m := range filtered {
-		result = append(result, m.Media)
-	}
-
-	return result, nil
+	return query, params, nil
 }
 
 func (d *Database) GetMediaItemByID(id uint64) (*schema.Media, error) {
