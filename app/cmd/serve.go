@@ -3,6 +3,7 @@ package cmd
 import (
 	"log/slog"
 	"net"
+	"net/url"
 	"os"
 
 	"github.com/spf13/cobra"
@@ -44,6 +45,20 @@ func init() {
 	// serveCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
 }
 
+func redactDSN(dsn string) string {
+	u, err := url.Parse(dsn)
+	if err != nil {
+		return "<invalid-dsn>"
+	}
+	if u.User == nil {
+		return dsn
+	}
+	if _, ok := u.User.Password(); ok {
+		u.User = url.UserPassword(u.User.Username(), "*****")
+	}
+	return u.String()
+}
+
 func launchServer() {
 
 	// get configuration from config file
@@ -57,7 +72,7 @@ func launchServer() {
 	// initialize database connection
 	var database database.Database
 	if err = database.Connect(config.PostgreSQL.DSN); err != nil {
-		slog.Error("unable to connect to database", "DSN", config.PostgreSQL.DSN, "error", err)
+		slog.Error("unable to connect to database", "dsn", redactDSN(config.PostgreSQL.DSN), "error", err)
 		os.Exit(1)
 	}
 

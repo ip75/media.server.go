@@ -53,8 +53,8 @@ I am an experienced backend engineer (Go, C/C++, assembly). Skip Go and gRPC bas
 - `MediaItem.file_url` is a **legacy-named field**: it used to hold a URL, and after the code changed the name stayed. Today it holds a **bare file name only** (one path segment). Do not rename it and do not "restore" URL semantics — deployed clients and the SPA still read the same field. It is not a URL and not a path relative to the media root; the client must not fetch it directly.
 - Pending rename (owner decision): once the SPA that still reads this field is retired, rename `file_url` → `file_name`. This is a breaking proto change — Kotlin and Go regeneration, client mappers, `buf breaking` baseline — so it needs a coordinated client release, and not before the SPA is gone.
 - The file served for an ID is resolved on the server:
-  `filepath.Join(MediaPath, media.Type, occurrence_date.Format("2006/01"), file_url)`
-  i.e. on disk: `{MediaPath}/{type}/{yyyy}/{mm}/{file_url}`.
+  `filepath.Join(MediaPath, occurrence_date.Format("2006/01"), file_url)`
+  i.e. on disk: `{MediaPath}/{yyyy}/{mm}/{file_url}`.
 - So the public URL a client uses is always `{audio_stream_base_url}/audio/{MediaItem.ID}`. `audio_stream_base_url` comes from `ConfigService.GetConfig` (no trailing slash); the client builds the URL from the media ID alone (no URL/path field in the message).
 - Route, ID semantics, and path layout are a contract with the deployed Android client: changing them requires a coordinated client release.
 

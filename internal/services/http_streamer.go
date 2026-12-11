@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gorilla/mux"
@@ -88,6 +89,15 @@ func (ms *MediaStreamer) MediaItemStreamHandler(w http.ResponseWriter, req *http
 	// Long tracks: clear write deadline so WriteTimeout does not cut playback.
 	if err := http.NewResponseController(w).SetWriteDeadline(time.Time{}); err != nil {
 		slog.Warn("clear write deadline failed", "media_id", mediaID, "error", err)
+	}
+
+	switch strings.ToLower(filepath.Ext(pathMediaFile)) {
+	case ".flac":
+		w.Header().Set("Content-Type", "audio/flac")
+	case ".opus":
+		w.Header().Set("Content-Type", "audio/ogg")
+	case ".m4a":
+		w.Header().Set("Content-Type", "audio/mp4")
 	}
 
 	// ServeFile sets status/headers (200 or 206 for Range) and handles Range/If-Range.
