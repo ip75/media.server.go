@@ -254,12 +254,12 @@ func buildFilteredMediaItemsQuery(filter *pb.MediaFilter) (string, map[string]an
 	// date filter
 	if filter.DateFrom != nil {
 		params["date_from"] = filter.DateFrom.AsTime()
-		query += "AND m.occurrence_date > :date_from\n"
+		query += "AND m.occurrence_date >= :date_from\n"
 	}
 
 	if filter.DateTo != nil {
 		params["date_to"] = filter.DateTo.AsTime()
-		query += "AND m.occurrence_date < :date_to\n"
+		query += "AND m.occurrence_date <= :date_to\n"
 	}
 
 	// boolean filters
