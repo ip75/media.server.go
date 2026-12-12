@@ -6,7 +6,7 @@
 		"media_path": "testing",
         "streamer": ":40000",
         "version": "dev",
-        "audio_stream_base_url": "http://localhost:40000",
+        "audio_stream_base_url": "https://localhost:40000",
         "tls_cert_file": "/srv/ssl/goswami.ru.cer",
         "tls_key_file": "/srv/ssl/goswami.ru.key"
     },
