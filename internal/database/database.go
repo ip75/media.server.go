@@ -3,6 +3,7 @@ package database
 import (
 	"fmt"
 	"log/slog"
+	"strings"
 
 	pb "gitlab.com/bvgm/media-server/api/proto"
 	"gitlab.com/bvgm/media-server/internal/database/schema"
@@ -197,8 +198,13 @@ func buildFilteredMediaItemsQuery(filter *pb.MediaFilter) (string, map[string]an
 
 	params := make(map[string]any)
 
-	params["type"] = pb.MediaType_name[int32(filter.Type)]
-	query += "m.type = :type\n"
+	query += "TRUE\n"
+	// MediaType has no UNSPECIFIED=0 (audio=0), so proto default is ambiguous.
+	// Apply type filter only for explicit non-zero values.
+	if filter.Type != pb.MediaType_audio {
+		params["type"] = pb.MediaType_name[int32(filter.Type)]
+		query += "AND m.type = :type\n"
+	}
 
 	if filter.Title != "" {
 		params["title"] = filter.Title
@@ -396,4 +402,41 @@ func (d *Database) GetMediaScripturesBatch(mediaIDs []uint64) (map[uint64][]*pb.
 		})
 	}
 	return result, nil
+}
+
+func (d *Database) GetTags(tokens []string, pageNumber, pageSize uint32) ([]schema.Tag, error) {
+	if pageSize == 0 || pageSize > defaultPaseSize {
+		pageSize = defaultPaseSize
+	}
+
+	query := "SELECT id, name FROM tag WHERE TRUE"
+	params := map[string]any{}
+
+	arg := 0
+	for _, t := range tokens {
+		t = strings.TrimSpace(t)
+		if t == "" {
+			continue
+		}
+		k := fmt.Sprintf("token_%d", arg)
+		params[k] = "%" + t + "%"
+		query += fmt.Sprintf(" AND name ILIKE :%s", k)
+		arg++
+	}
+
+	query += " ORDER BY name OFFSET :offset LIMIT :limit"
+	params["offset"] = uint64(pageNumber) * uint64(pageSize)
+	params["limit"] = pageSize
+
+	query, args, err := sqlx.Named(query, params)
+	if err != nil {
+		return nil, err
+	}
+	query = d.Rebind(query)
+
+	tags := []schema.Tag{}
+	if err := d.Select(&tags, query, args...); err != nil {
+		return nil, err
+	}
+	return tags, nil
 }

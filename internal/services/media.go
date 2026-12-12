@@ -149,6 +149,26 @@ func (m mediaServer) GetCollections(collectionID *pb.ID, stream pb.MediaService_
 	return nil
 }
 
+func (m mediaServer) GetTags(filter *pb.TagFilter, stream pb.MediaService_GetTagsServer) error {
+	slog.Info("get tags", "filter", filter)
+
+	tags, err := m.mediaDatabase.GetTags(filter.Tokens, filter.PageNumber, filter.PageSize)
+	if err != nil {
+		slog.Error("get tags failed", "error", err)
+		return err
+	}
+
+	for _, t := range tags {
+		if err := stream.Send(t.ToStream()); err != nil {
+			slog.Error("send tag failed", "error", err)
+			return err
+		}
+	}
+
+	slog.Info("tags sent", "count", len(tags))
+	return nil
+}
+
 func (m mediaServer) mustEmbedUnimplementedMediaServiceServer() {
 
 }

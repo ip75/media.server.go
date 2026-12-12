@@ -1391,6 +1391,67 @@ func (x *Tag) GetName() string {
 	return ""
 }
 
+type TagFilter struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Word tokens to search in tag names (case-insensitive). Empty = all tags.
+	Tokens        []string `protobuf:"bytes,10,rep,name=tokens,proto3" json:"tokens,omitempty"`
+	PageNumber    uint32   `protobuf:"varint,20,opt,name=page_number,json=pageNumber,proto3" json:"page_number,omitempty"`
+	PageSize      uint32   `protobuf:"varint,30,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TagFilter) Reset() {
+	*x = TagFilter{}
+	mi := &file_server_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TagFilter) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TagFilter) ProtoMessage() {}
+
+func (x *TagFilter) ProtoReflect() protoreflect.Message {
+	mi := &file_server_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TagFilter.ProtoReflect.Descriptor instead.
+func (*TagFilter) Descriptor() ([]byte, []int) {
+	return file_server_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *TagFilter) GetTokens() []string {
+	if x != nil {
+		return x.Tokens
+	}
+	return nil
+}
+
+func (x *TagFilter) GetPageNumber() uint32 {
+	if x != nil {
+		return x.PageNumber
+	}
+	return 0
+}
+
+func (x *TagFilter) GetPageSize() uint32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
 type User struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Username      string                 `protobuf:"bytes,10,opt,name=username,proto3" json:"username,omitempty"`
@@ -1409,7 +1470,7 @@ type User struct {
 
 func (x *User) Reset() {
 	*x = User{}
-	mi := &file_server_proto_msgTypes[11]
+	mi := &file_server_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1421,7 +1482,7 @@ func (x *User) String() string {
 func (*User) ProtoMessage() {}
 
 func (x *User) ProtoReflect() protoreflect.Message {
-	mi := &file_server_proto_msgTypes[11]
+	mi := &file_server_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1434,7 +1495,7 @@ func (x *User) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use User.ProtoReflect.Descriptor instead.
 func (*User) Descriptor() ([]byte, []int) {
-	return file_server_proto_rawDescGZIP(), []int{11}
+	return file_server_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *User) GetUsername() string {
@@ -1519,7 +1580,7 @@ type Role struct {
 
 func (x *Role) Reset() {
 	*x = Role{}
-	mi := &file_server_proto_msgTypes[12]
+	mi := &file_server_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1531,7 +1592,7 @@ func (x *Role) String() string {
 func (*Role) ProtoMessage() {}
 
 func (x *Role) ProtoReflect() protoreflect.Message {
-	mi := &file_server_proto_msgTypes[12]
+	mi := &file_server_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1544,7 +1605,7 @@ func (x *Role) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Role.ProtoReflect.Descriptor instead.
 func (*Role) Descriptor() ([]byte, []int) {
-	return file_server_proto_rawDescGZIP(), []int{12}
+	return file_server_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *Role) GetID() uint64 {
@@ -1585,7 +1646,7 @@ type Credentials struct {
 
 func (x *Credentials) Reset() {
 	*x = Credentials{}
-	mi := &file_server_proto_msgTypes[13]
+	mi := &file_server_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1597,7 +1658,7 @@ func (x *Credentials) String() string {
 func (*Credentials) ProtoMessage() {}
 
 func (x *Credentials) ProtoReflect() protoreflect.Message {
-	mi := &file_server_proto_msgTypes[13]
+	mi := &file_server_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1610,7 +1671,7 @@ func (x *Credentials) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Credentials.ProtoReflect.Descriptor instead.
 func (*Credentials) Descriptor() ([]byte, []int) {
-	return file_server_proto_rawDescGZIP(), []int{13}
+	return file_server_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *Credentials) GetUser() string {
@@ -1636,7 +1697,7 @@ type Token struct {
 
 func (x *Token) Reset() {
 	*x = Token{}
-	mi := &file_server_proto_msgTypes[14]
+	mi := &file_server_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1648,7 +1709,7 @@ func (x *Token) String() string {
 func (*Token) ProtoMessage() {}
 
 func (x *Token) ProtoReflect() protoreflect.Message {
-	mi := &file_server_proto_msgTypes[14]
+	mi := &file_server_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1661,7 +1722,7 @@ func (x *Token) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Token.ProtoReflect.Descriptor instead.
 func (*Token) Descriptor() ([]byte, []int) {
-	return file_server_proto_rawDescGZIP(), []int{14}
+	return file_server_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *Token) GetToken() []byte {
@@ -1679,7 +1740,7 @@ type GetConfigRequest struct {
 
 func (x *GetConfigRequest) Reset() {
 	*x = GetConfigRequest{}
-	mi := &file_server_proto_msgTypes[15]
+	mi := &file_server_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1691,7 +1752,7 @@ func (x *GetConfigRequest) String() string {
 func (*GetConfigRequest) ProtoMessage() {}
 
 func (x *GetConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_server_proto_msgTypes[15]
+	mi := &file_server_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1704,7 +1765,7 @@ func (x *GetConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetConfigRequest.ProtoReflect.Descriptor instead.
 func (*GetConfigRequest) Descriptor() ([]byte, []int) {
-	return file_server_proto_rawDescGZIP(), []int{15}
+	return file_server_proto_rawDescGZIP(), []int{16}
 }
 
 type GetConfigResponse struct {
@@ -1720,7 +1781,7 @@ type GetConfigResponse struct {
 
 func (x *GetConfigResponse) Reset() {
 	*x = GetConfigResponse{}
-	mi := &file_server_proto_msgTypes[16]
+	mi := &file_server_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1732,7 +1793,7 @@ func (x *GetConfigResponse) String() string {
 func (*GetConfigResponse) ProtoMessage() {}
 
 func (x *GetConfigResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_server_proto_msgTypes[16]
+	mi := &file_server_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1745,7 +1806,7 @@ func (x *GetConfigResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetConfigResponse.ProtoReflect.Descriptor instead.
 func (*GetConfigResponse) Descriptor() ([]byte, []int) {
-	return file_server_proto_rawDescGZIP(), []int{16}
+	return file_server_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetConfigResponse) GetServerVersion() string {
@@ -1885,7 +1946,13 @@ const file_server_proto_rawDesc = "" +
 	"\x05value\x18\x03 \x01(\tR\x05value\")\n" +
 	"\x03Tag\x12\x0e\n" +
 	"\x02ID\x18\x01 \x01(\x04R\x02ID\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"\xd6\x02\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"a\n" +
+	"\tTagFilter\x12\x16\n" +
+	"\x06tokens\x18\n" +
+	" \x03(\tR\x06tokens\x12\x1f\n" +
+	"\vpage_number\x18\x14 \x01(\rR\n" +
+	"pageNumber\x12\x1b\n" +
+	"\tpage_size\x18\x1e \x01(\rR\bpageSize\"\xd6\x02\n" +
 	"\x04User\x12\x1a\n" +
 	"\busername\x18\n" +
 	" \x01(\tR\busername\x12\x1a\n" +
@@ -1939,11 +2006,12 @@ const file_server_proto_rawDesc = "" +
 	"\tMediaType\x12\t\n" +
 	"\x05audio\x10\x00\x12\b\n" +
 	"\x04book\x10\x01\x12\v\n" +
-	"\aarticle\x10\x022\xcd\x01\n" +
+	"\aarticle\x10\x022\x80\x02\n" +
 	"\fMediaService\x12F\n" +
 	"\x14GetMediaListByFilter\x12\x15.media.v1.MediaFilter\x1a\x13.media.v1.MediaItem\"\x000\x01\x128\n" +
 	"\x0eGetCollections\x12\f.media.v1.ID\x1a\x14.media.v1.Collection\"\x000\x01\x12;\n" +
-	"\x12GetCollectionMedia\x12\f.media.v1.ID\x1a\x13.media.v1.MediaItem\"\x000\x012\xab\x02\n" +
+	"\x12GetCollectionMedia\x12\f.media.v1.ID\x1a\x13.media.v1.MediaItem\"\x000\x01\x121\n" +
+	"\aGetTags\x12\x13.media.v1.TagFilter\x1a\r.media.v1.Tag\"\x000\x012\xab\x02\n" +
 	"\vUserService\x121\n" +
 	"\x05LogIn\x12\x15.media.v1.Credentials\x1a\x0f.media.v1.Token\"\x00\x120\n" +
 	"\fRegisterUser\x12\x0e.media.v1.User\x1a\x0e.media.v1.User\"\x00\x12?\n" +
@@ -1968,7 +2036,7 @@ func file_server_proto_rawDescGZIP() []byte {
 }
 
 var file_server_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_server_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_server_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_server_proto_goTypes = []any{
 	(CollectionSource)(0),         // 0: media.v1.CollectionSource
 	(OrderBy)(0),                  // 1: media.v1.OrderBy
@@ -1987,67 +2055,70 @@ var file_server_proto_goTypes = []any{
 	(*Scripture)(nil),             // 14: media.v1.Scripture
 	(*MediaAttribute)(nil),        // 15: media.v1.MediaAttribute
 	(*Tag)(nil),                   // 16: media.v1.Tag
-	(*User)(nil),                  // 17: media.v1.User
-	(*Role)(nil),                  // 18: media.v1.Role
-	(*Credentials)(nil),           // 19: media.v1.Credentials
-	(*Token)(nil),                 // 20: media.v1.Token
-	(*GetConfigRequest)(nil),      // 21: media.v1.GetConfigRequest
-	(*GetConfigResponse)(nil),     // 22: media.v1.GetConfigResponse
-	(*timestamppb.Timestamp)(nil), // 23: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),   // 24: google.protobuf.Duration
-	(*wrapperspb.BoolValue)(nil),  // 25: google.protobuf.BoolValue
+	(*TagFilter)(nil),             // 17: media.v1.TagFilter
+	(*User)(nil),                  // 18: media.v1.User
+	(*Role)(nil),                  // 19: media.v1.Role
+	(*Credentials)(nil),           // 20: media.v1.Credentials
+	(*Token)(nil),                 // 21: media.v1.Token
+	(*GetConfigRequest)(nil),      // 22: media.v1.GetConfigRequest
+	(*GetConfigResponse)(nil),     // 23: media.v1.GetConfigResponse
+	(*timestamppb.Timestamp)(nil), // 24: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),   // 25: google.protobuf.Duration
+	(*wrapperspb.BoolValue)(nil),  // 26: google.protobuf.BoolValue
 }
 var file_server_proto_depIdxs = []int32{
 	0,  // 0: media.v1.Collection.source:type_name -> media.v1.CollectionSource
 	10, // 1: media.v1.Collection.category:type_name -> media.v1.Category
 	14, // 2: media.v1.Collection.scripture:type_name -> media.v1.Scripture
-	23, // 3: media.v1.Collection.date_from:type_name -> google.protobuf.Timestamp
-	23, // 4: media.v1.Collection.date_to:type_name -> google.protobuf.Timestamp
+	24, // 3: media.v1.Collection.date_from:type_name -> google.protobuf.Timestamp
+	24, // 4: media.v1.Collection.date_to:type_name -> google.protobuf.Timestamp
 	3,  // 5: media.v1.Collection.language:type_name -> media.v1.Language
 	1,  // 6: media.v1.Collection.orderby:type_name -> media.v1.OrderBy
 	2,  // 7: media.v1.Collection.direction:type_name -> media.v1.Direction
 	12, // 8: media.v1.Collection.location:type_name -> media.v1.Location
 	5,  // 9: media.v1.MediaFilter.type:type_name -> media.v1.MediaType
-	23, // 10: media.v1.MediaFilter.date_from:type_name -> google.protobuf.Timestamp
-	23, // 11: media.v1.MediaFilter.date_to:type_name -> google.protobuf.Timestamp
+	24, // 10: media.v1.MediaFilter.date_from:type_name -> google.protobuf.Timestamp
+	24, // 11: media.v1.MediaFilter.date_to:type_name -> google.protobuf.Timestamp
 	1,  // 12: media.v1.MediaFilter.order_by:type_name -> media.v1.OrderBy
 	2,  // 13: media.v1.MediaFilter.direction:type_name -> media.v1.Direction
 	5,  // 14: media.v1.MediaItem.type:type_name -> media.v1.MediaType
-	23, // 15: media.v1.MediaItem.occurrence_date:type_name -> google.protobuf.Timestamp
-	23, // 16: media.v1.MediaItem.issue_date:type_name -> google.protobuf.Timestamp
+	24, // 15: media.v1.MediaItem.occurrence_date:type_name -> google.protobuf.Timestamp
+	24, // 16: media.v1.MediaItem.issue_date:type_name -> google.protobuf.Timestamp
 	10, // 17: media.v1.MediaItem.category:type_name -> media.v1.Category
 	12, // 18: media.v1.MediaItem.location:type_name -> media.v1.Location
-	24, // 19: media.v1.MediaItem.duration:type_name -> google.protobuf.Duration
+	25, // 19: media.v1.MediaItem.duration:type_name -> google.protobuf.Duration
 	3,  // 20: media.v1.MediaItem.language:type_name -> media.v1.Language
 	11, // 21: media.v1.MediaItem.transcript:type_name -> media.v1.Transcript
 	13, // 22: media.v1.MediaItem.scriptures:type_name -> media.v1.MediaScripture
 	15, // 23: media.v1.MediaItem.attributes:type_name -> media.v1.MediaAttribute
 	16, // 24: media.v1.MediaItem.tags:type_name -> media.v1.Tag
-	23, // 25: media.v1.Transcript.published:type_name -> google.protobuf.Timestamp
+	24, // 25: media.v1.Transcript.published:type_name -> google.protobuf.Timestamp
 	4,  // 26: media.v1.MediaAttribute.type:type_name -> media.v1.MediaAttributeType
-	23, // 27: media.v1.User.birth_date:type_name -> google.protobuf.Timestamp
-	18, // 28: media.v1.User.roles:type_name -> media.v1.Role
+	24, // 27: media.v1.User.birth_date:type_name -> google.protobuf.Timestamp
+	19, // 28: media.v1.User.roles:type_name -> media.v1.Role
 	7,  // 29: media.v1.User.collections:type_name -> media.v1.Collection
 	8,  // 30: media.v1.MediaService.GetMediaListByFilter:input_type -> media.v1.MediaFilter
 	6,  // 31: media.v1.MediaService.GetCollections:input_type -> media.v1.ID
 	6,  // 32: media.v1.MediaService.GetCollectionMedia:input_type -> media.v1.ID
-	19, // 33: media.v1.UserService.LogIn:input_type -> media.v1.Credentials
-	17, // 34: media.v1.UserService.RegisterUser:input_type -> media.v1.User
-	6,  // 35: media.v1.UserService.AddMediaToHistory:input_type -> media.v1.ID
-	20, // 36: media.v1.UserService.GetUserHistory:input_type -> media.v1.Token
-	17, // 37: media.v1.UserService.DeleteUser:input_type -> media.v1.User
-	21, // 38: media.v1.ConfigService.GetConfig:input_type -> media.v1.GetConfigRequest
-	9,  // 39: media.v1.MediaService.GetMediaListByFilter:output_type -> media.v1.MediaItem
-	7,  // 40: media.v1.MediaService.GetCollections:output_type -> media.v1.Collection
-	9,  // 41: media.v1.MediaService.GetCollectionMedia:output_type -> media.v1.MediaItem
-	20, // 42: media.v1.UserService.LogIn:output_type -> media.v1.Token
-	17, // 43: media.v1.UserService.RegisterUser:output_type -> media.v1.User
-	25, // 44: media.v1.UserService.AddMediaToHistory:output_type -> google.protobuf.BoolValue
-	9,  // 45: media.v1.UserService.GetUserHistory:output_type -> media.v1.MediaItem
-	25, // 46: media.v1.UserService.DeleteUser:output_type -> google.protobuf.BoolValue
-	22, // 47: media.v1.ConfigService.GetConfig:output_type -> media.v1.GetConfigResponse
-	39, // [39:48] is the sub-list for method output_type
-	30, // [30:39] is the sub-list for method input_type
+	17, // 33: media.v1.MediaService.GetTags:input_type -> media.v1.TagFilter
+	20, // 34: media.v1.UserService.LogIn:input_type -> media.v1.Credentials
+	18, // 35: media.v1.UserService.RegisterUser:input_type -> media.v1.User
+	6,  // 36: media.v1.UserService.AddMediaToHistory:input_type -> media.v1.ID
+	21, // 37: media.v1.UserService.GetUserHistory:input_type -> media.v1.Token
+	18, // 38: media.v1.UserService.DeleteUser:input_type -> media.v1.User
+	22, // 39: media.v1.ConfigService.GetConfig:input_type -> media.v1.GetConfigRequest
+	9,  // 40: media.v1.MediaService.GetMediaListByFilter:output_type -> media.v1.MediaItem
+	7,  // 41: media.v1.MediaService.GetCollections:output_type -> media.v1.Collection
+	9,  // 42: media.v1.MediaService.GetCollectionMedia:output_type -> media.v1.MediaItem
+	16, // 43: media.v1.MediaService.GetTags:output_type -> media.v1.Tag
+	21, // 44: media.v1.UserService.LogIn:output_type -> media.v1.Token
+	18, // 45: media.v1.UserService.RegisterUser:output_type -> media.v1.User
+	26, // 46: media.v1.UserService.AddMediaToHistory:output_type -> google.protobuf.BoolValue
+	9,  // 47: media.v1.UserService.GetUserHistory:output_type -> media.v1.MediaItem
+	26, // 48: media.v1.UserService.DeleteUser:output_type -> google.protobuf.BoolValue
+	23, // 49: media.v1.ConfigService.GetConfig:output_type -> media.v1.GetConfigResponse
+	40, // [40:50] is the sub-list for method output_type
+	30, // [30:40] is the sub-list for method input_type
 	30, // [30:30] is the sub-list for extension type_name
 	30, // [30:30] is the sub-list for extension extendee
 	0,  // [0:30] is the sub-list for field type_name
@@ -2064,7 +2135,7 @@ func file_server_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_server_proto_rawDesc), len(file_server_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   17,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

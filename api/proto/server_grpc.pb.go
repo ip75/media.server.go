@@ -26,6 +26,7 @@ type MediaServiceClient interface {
 	GetMediaListByFilter(ctx context.Context, in *MediaFilter, opts ...grpc.CallOption) (MediaService_GetMediaListByFilterClient, error)
 	GetCollections(ctx context.Context, in *ID, opts ...grpc.CallOption) (MediaService_GetCollectionsClient, error)
 	GetCollectionMedia(ctx context.Context, in *ID, opts ...grpc.CallOption) (MediaService_GetCollectionMediaClient, error)
+	GetTags(ctx context.Context, in *TagFilter, opts ...grpc.CallOption) (MediaService_GetTagsClient, error)
 }
 
 type mediaServiceClient struct {
@@ -132,6 +133,38 @@ func (x *mediaServiceGetCollectionMediaClient) Recv() (*MediaItem, error) {
 	return m, nil
 }
 
+func (c *mediaServiceClient) GetTags(ctx context.Context, in *TagFilter, opts ...grpc.CallOption) (MediaService_GetTagsClient, error) {
+	stream, err := c.cc.NewStream(ctx, &MediaService_ServiceDesc.Streams[3], "/media.v1.MediaService/GetTags", opts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &mediaServiceGetTagsClient{stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+type MediaService_GetTagsClient interface {
+	Recv() (*Tag, error)
+	grpc.ClientStream
+}
+
+type mediaServiceGetTagsClient struct {
+	grpc.ClientStream
+}
+
+func (x *mediaServiceGetTagsClient) Recv() (*Tag, error) {
+	m := new(Tag)
+	if err := x.ClientStream.RecvMsg(m); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
 // MediaServiceServer is the server API for MediaService service.
 // All implementations must embed UnimplementedMediaServiceServer
 // for forward compatibility
@@ -139,6 +172,7 @@ type MediaServiceServer interface {
 	GetMediaListByFilter(*MediaFilter, MediaService_GetMediaListByFilterServer) error
 	GetCollections(*ID, MediaService_GetCollectionsServer) error
 	GetCollectionMedia(*ID, MediaService_GetCollectionMediaServer) error
+	GetTags(*TagFilter, MediaService_GetTagsServer) error
 	mustEmbedUnimplementedMediaServiceServer()
 }
 
@@ -154,6 +188,9 @@ func (UnimplementedMediaServiceServer) GetCollections(*ID, MediaService_GetColle
 }
 func (UnimplementedMediaServiceServer) GetCollectionMedia(*ID, MediaService_GetCollectionMediaServer) error {
 	return status.Errorf(codes.Unimplemented, "method GetCollectionMedia not implemented")
+}
+func (UnimplementedMediaServiceServer) GetTags(*TagFilter, MediaService_GetTagsServer) error {
+	return status.Errorf(codes.Unimplemented, "method GetTags not implemented")
 }
 func (UnimplementedMediaServiceServer) mustEmbedUnimplementedMediaServiceServer() {}
 
@@ -231,6 +268,27 @@ func (x *mediaServiceGetCollectionMediaServer) Send(m *MediaItem) error {
 	return x.ServerStream.SendMsg(m)
 }
 
+func _MediaService_GetTags_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(TagFilter)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(MediaServiceServer).GetTags(m, &mediaServiceGetTagsServer{stream})
+}
+
+type MediaService_GetTagsServer interface {
+	Send(*Tag) error
+	grpc.ServerStream
+}
+
+type mediaServiceGetTagsServer struct {
+	grpc.ServerStream
+}
+
+func (x *mediaServiceGetTagsServer) Send(m *Tag) error {
+	return x.ServerStream.SendMsg(m)
+}
+
 // MediaService_ServiceDesc is the grpc.ServiceDesc for MediaService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -252,6 +310,11 @@ var MediaService_ServiceDesc = grpc.ServiceDesc{
 		{
 			StreamName:    "GetCollectionMedia",
 			Handler:       _MediaService_GetCollectionMedia_Handler,
+			ServerStreams: true,
+		},
+		{
+			StreamName:    "GetTags",
+			Handler:       _MediaService_GetTags_Handler,
 			ServerStreams: true,
 		},
 	},
