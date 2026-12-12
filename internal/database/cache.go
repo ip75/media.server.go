@@ -18,12 +18,17 @@ type DictionaryCache struct {
 
 func (d *Database) initCache() {
 	d.Mutex = &sync.Mutex{}
-	cacheUpdater := time.NewTicker(24 * time.Hour)
+	if err := d.updateChache(); err != nil {
+		slog.Error("initial cache load failed", "error", err)
+	}
 
-	// dayly cache update
+	cacheUpdater := time.NewTicker(24 * time.Hour)
 	go func() {
-		<-cacheUpdater.C
-		d.updateChache()
+		for range cacheUpdater.C {
+			if err := d.updateChache(); err != nil {
+				slog.Error("cache refresh failed", "error", err)
+			}
+		}
 	}()
 }
 
