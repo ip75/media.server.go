@@ -42,6 +42,17 @@ func (ms *MediaStreamer) Serve() error {
 
 	router.HandleFunc("/audio/{ID}", ms.MediaItemStreamHandler).Methods(http.MethodGet)
 
+	certFile := ms.config.General.TLSCertFile
+	keyFile := ms.config.General.TLSKeyFile
+	if certFile != "" || keyFile != "" {
+		if certFile == "" || keyFile == "" {
+			return errors.New("both tls_cert_file and tls_key_file must be set")
+		}
+		slog.Info("audio streamer starting with TLS", "addr", ms.config.General.Streamer)
+		return srv.ListenAndServeTLS(certFile, keyFile)
+	}
+
+	slog.Info("audio streamer starting without TLS", "addr", ms.config.General.Streamer)
 	return srv.ListenAndServe()
 }
 

@@ -6,7 +6,9 @@
 		"media_path": "testing",
         "streamer": ":40000",
         "version": "dev",
-        "audio_stream_base_url": "http://localhost:40000"
+        "audio_stream_base_url": "http://localhost:40000",
+        "tls_cert_file": "/srv/ssl/goswami.ru.cer",
+        "tls_key_file": "/srv/ssl/goswami.ru.key"
     },
     "postgresql": {
         "dsn" : "postgres://www:www@10.108.3.1:5432/bvg?sslmode=disable",

@@ -13,6 +13,7 @@ import (
 	"gitlab.com/bvgm/media-server/internal/env"
 	"gitlab.com/bvgm/media-server/internal/services"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
 )
 
 // serveCmd represents the serve command
@@ -84,6 +85,24 @@ func launchServer() {
 	}
 
 	var opts []grpc.ServerOption
+	certFile := config.General.TLSCertFile
+	keyFile := config.General.TLSKeyFile
+	if certFile != "" || keyFile != "" {
+		if certFile == "" || keyFile == "" {
+			slog.Error("both tls_cert_file and tls_key_file must be set")
+			os.Exit(1)
+		}
+		creds, err := credentials.NewServerTLSFromFile(certFile, keyFile)
+		if err != nil {
+			slog.Error("failed to load TLS credentials", "error", err)
+			os.Exit(1)
+		}
+		opts = append(opts, grpc.Creds(creds))
+		slog.Info("gRPC server starting with TLS", "addr", config.General.Listen)
+	} else {
+		slog.Info("gRPC server starting without TLS", "addr", config.General.Listen)
+	}
+
 	grpcServer := grpc.NewServer(opts...)
 	pb.RegisterMediaServiceServer(grpcServer, services.NewMediaServer(&database))
 	pb.RegisterUserServiceServer(grpcServer, services.NewUserServer(&database))

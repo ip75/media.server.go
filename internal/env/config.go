@@ -9,6 +9,8 @@ type Config struct {
 		Streamer           string `mapstructure:"streamer"`
 		Version            string `mapstructure:"version"`
 		AudioStreamBaseURL string `mapstructure:"audio_stream_base_url"`
+		TLSCertFile        string `mapstructure:"tls_cert_file"`
+		TLSKeyFile         string `mapstructure:"tls_key_file"`
 	} `mapstructure:"general"`
 
 	PostgreSQL struct {
