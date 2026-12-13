@@ -26,10 +26,20 @@ load_rc_config "$name"
 : "${mediaserver_bin:=/srv/media-server/build/media-server}"
 : "${mediaserver_log:=/var/log/mediaserver.log}"
 
-pidfile="/var/run/${name}.pid"
+pidfile="/var/run/${name}/${name}.pid"
 procname="${mediaserver_bin}"
 command="/usr/sbin/daemon"
 command_args="-p ${pidfile} -o ${mediaserver_log} -u ${mediaserver_user} ${mediaserver_bin} serve --config ${mediaserver_config}"
+
+start_precmd="${name}_prestart"
+
+mediaserver_prestart()
+{
+	install -d -o "${mediaserver_user}" -g "${mediaserver_user}" -m 0755 "/var/run/${name}"
+	if [ ! -e "${mediaserver_log}" ]; then
+		install -o "${mediaserver_user}" -g "${mediaserver_user}" -m 0640 /dev/null "${mediaserver_log}"
+	fi
+}
 
 run_rc_command "$1"
 
