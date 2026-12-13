@@ -32,3 +32,19 @@ command="/usr/sbin/daemon"
 command_args="-p ${pidfile} -o ${mediaserver_log} -u ${mediaserver_user} ${mediaserver_bin} serve --config ${mediaserver_config}"
 
 run_rc_command "$1"
+
+
+# - start/stop/status через /etc/rc.subr (стандартный rc.d).
+# - запускает через /usr/sbin/daemon с pidfile: ${mediaserver_bin} serve --config ${mediaserver_config}.
+# - настройки через /etc/rc.conf:
+# - mediaserver_enable="YES"
+# - mediaserver_config="/usr/local/etc/mediaserver/server.json"
+# - mediaserver_user="www"
+# - mediaserver_bin="/usr/local/bin/media-server"
+# - mediaserver_log="/var/log/mediaserver.log"
+# Установка на сервере:
+# cp scripts/freebsd/mediaserver /usr/local/etc/rc.d/mediaserver
+# chmod +x /usr/local/etc/rc.d/mediaserver
+# service mediaserver enable
+# service mediaserver start
+# Пути/пользователь — дефолты, при необходимости переопределяются в rc.conf.
