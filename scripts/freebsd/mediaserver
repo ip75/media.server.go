@@ -29,7 +29,7 @@ load_rc_config "$name"
 pidfile="/var/run/${name}/${name}.pid"
 procname="${mediaserver_bin}"
 command="/usr/sbin/daemon"
-command_args="-p ${pidfile} -o ${mediaserver_log} -u ${mediaserver_user} ${mediaserver_bin} serve --config ${mediaserver_config}"
+command_args="-f -p ${pidfile} -o ${mediaserver_log} ${mediaserver_bin} serve --config ${mediaserver_config}"
 
 start_precmd="${name}_prestart"
 
