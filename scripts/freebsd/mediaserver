@@ -1,0 +1,34 @@
+#!/bin/sh
+
+# PROVIDE: mediaserver
+# REQUIRE: LOGIN NETWORKING
+# KEYWORD: shutdown
+#
+# Add the following lines to /etc/rc.conf to enable mediaserver:
+#
+# mediaserver_enable="YES"
+# mediaserver_config="/srv/media-server/build/config/server.json"
+# mediaserver_user="daemon"
+# mediaserver_bin="/srv/media-server/build/media-server"
+# mediaserver_log="/var/log/mediaserver.log"
+
+. /etc/rc.subr
+
+name="mediaserver"
+rcvar="${name}_enable"
+desc="Goswami.ru media gRPC/HTTP server"
+
+load_rc_config "$name"
+
+: "${mediaserver_enable:=NO}"
+: "${mediaserver_user:=daemon}"
+: "${mediaserver_config:=/srv/media-server/build/config/server.json}"
+: "${mediaserver_bin:=/srv/media-server/build/media-server}"
+: "${mediaserver_log:=/var/log/mediaserver.log}"
+
+pidfile="/var/run/${name}.pid"
+procname="${mediaserver_bin}"
+command="/usr/sbin/daemon"
+command_args="-p ${pidfile} -o ${mediaserver_log} -u ${mediaserver_user} ${mediaserver_bin} serve --config ${mediaserver_config}"
+
+run_rc_command "$1"

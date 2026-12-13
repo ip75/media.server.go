@@ -1,0 +1,21 @@
+; sudo cp scripts/linux/mediaserver.service /etc/systemd/system/mediaserver.service
+; sudo systemctl daemon-reload
+; sudo systemctl enable --now mediaserver
+; sudo systemctl status mediaserver
+
+[Unit]
+Description=Goswami.ru media gRPC/HTTP server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+ExecStart=/usr/local/bin/media-server serve --config /usr/local/etc/mediaserver/server.json
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
