@@ -1,63 +1,65 @@
 # media server
 
-gRPC + HTTP сервер для доступа к аудиоконтенту (лекции) на сервере goswami.ru.
+gRPC + HTTP server for serving audio content (lectures) from goswami.ru.
 
-## Что делает
+## What it does
 
-- gRPC API: поиск медиа по фильтру, подборки, медиа внутри подборки.
-- HTTP-отдача аудиофайлов по ID (Range-запросы, seek).
-- Конфигурация через JSON-файл и переменные окружения.
+- gRPC API: search media by filter, collections, and media inside collections.
+- HTTP audio file serving by ID (Range requests, seeking).
+- Configuration via a JSON file and environment variables.
 
-Работа с пользователями (логины, регистрация, история просмотров) пока не реализована — запланировано отдельно. Сейчас приоритет — чтобы сервер заработал и отдавал аудио.
+User features (login, registration, listening history) are not implemented yet — planned separately. The current priority is a working server that serves audio.
 
-## Быстрый старт
+## Quick start
 
-### Требования
+### Requirements
 
-- Go 1.21+
-- `protoc` + `buf` (только для перегенерации proto)
+- Go 1.27+
+- `protoc` + `buf` (only needed to regenerate proto code)
 
-### Сборка
+### Build
 
 ```bash
-make proto    # сгенерировать Go-код из api/proto/server.proto
-make build    # собрать бинарник в ./build/media-server
+make proto    # generate Go code from api/proto/server.proto
+make build    # build the binary to ./build/media-server
 ```
 
-### Запуск
+### Run
 
 ```bash
 ./build/media-server serve --config ./build/config/server.json
 ```
 
-Пример конфига — `build/config/server.json`. gRPC слушает на `:30000`, HTTP-стример на `:40000` (раздел `general` в конфиге).
+See `build/config/server.json` for a config example. gRPC listens on `:30000`, the HTTP streamer listens on `:40000` (the `general` section in config).
 
 ## API
 
-Описание в `api/proto/server.proto`.
+Defined in `api/proto/server.proto`.
 
-- `MediaService.GetMediaListByFilter` — потоковый поиск медиа по фильтру.
-- `MediaService.GetCollections` — подборки.
-- `MediaService.GetCollectionMedia` — медиа в подборке.
-- `UserService` — заглушки. Реализация запланирована отдельно.
+- `MediaService.GetMediaListByFilter` — streaming media search by filter.
+- `MediaService.GetCollections` — collections.
+- `MediaService.GetCollectionMedia` — media in a collection.
+- `MediaService.GetTags` — tag search with offset pagination.
+- `ConfigService.GetConfig` — server settings for client bootstrap.
+- `UserService` — stubs. Implementation is planned separately.
 
-Генерированный код в `api/proto/server.pb.go` и `server_grpc.pb.go`. Править его вручную не надо: правки вносятся в `.proto`, затем `make proto`.
+Generated code lives in `api/proto/server.pb.go` and `server_grpc.pb.go`. Do not edit it manually: change the `.proto` file, then run `make proto`.
 
-## Команды
+## Commands
 
-| Команда | Назначение |
-|---------|------------|
-| `make proto` | Сгенерировать Go-код из proto через buf |
-| `make build` | Собрать сервер в `./build/media-server` |
-| `make prepare` | Установить buf и protoc-плагины |
-| `make start` | Запустить сервер в daemon-режиме |
-| `make stop` | Остановить сервер |
+| Command | Purpose |
+|---------|---------|
+| `make proto` | Generate Go code from proto via buf |
+| `make build` | Build the server to `./build/media-server` |
+| `make prepare` | Install buf and protoc plugins |
+| `make start` | Start the server in daemon mode |
+| `make stop` | Stop the server |
 
-## Разработка
+## Development
 
-Весь прикладной код в `internal/`. Вне `internal` оставлены только `build`, `app` и `api`.
+All application code is in `internal/`. Only `build`, `app`, and `api` are outside `internal`.
 
-Проверка перед коммитом:
+Check before committing:
 
 ```bash
 go build ./...
@@ -65,6 +67,6 @@ go vet ./...
 go test ./...
 ```
 
-## Лицензия
+## License
 
-BSD 3-Clause (см. LICENSE).
+BSD 3-Clause (see LICENSE).
