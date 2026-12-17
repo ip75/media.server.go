@@ -81,6 +81,29 @@ Project-specific:
 - Structured logging with the logger already used in the repo (`TODO(owner)`). No `fmt.Println` debugging left in.
 - Do not change DB schema or write data migrations without asking me first.
 
+## Future direction (DB/query layer)
+
+- Current DB stack is `sqlx` + `pgx/v5` stdlib driver. Keep it as-is unless there is a clear reason to migrate.
+- If migration becomes worthwhile, preferred target is `pgx/v5/pgxpool` + `pgxscan` (scany), replacing `sqlx.In` with PostgreSQL `ANY($1)` array params and dropping `Rebind`.
+- For filtering/search SQL, avoid adding an external query builder while there is only one dynamic query (`GetFilteredMediaItems`). If complex search/filter queries grow, first extract a small internal query/args helper (conditions + whitelist ordering/pagination); consider an external builder only when there are many dynamic queries with shared composition.
+
+## Future direction (semantic audio search)
+
+Goal: smart search over lecture audio (find relevant lecture and the exact place in it), using Qdrant for indexing.
+
+### Stage 1 — MVP without LLM (Qdrant + text search over transcripts)
+- Keep `mediaserver` (FreeBSD) as the source of truth for media metadata and audio files.
+- Build an indexing pipeline for lectures: `audio -> ASR transcript with timestamps -> text chunks (30-120 sec / semantic chunks) -> text embeddings -> Qdrant`.
+- Store Qdrant payload per chunk: `media_id`, `start_sec`, `end_sec`, `text`, `title`, `language`, `occurrence_date` (and other useful IDs).
+- Add a search API (gRPC/HTTP) that embeds the user query, searches Qdrant, and returns ranked hits with `media_id`, time range, snippet, and score so the client can jump to the matched audio position.
+- Prefer hybrid retrieval later if needed (keyword + vector). No LLM required for this stage.
+
+### Stage 2 — Dedicated Linux GPU worker/service
+- Add a small separate Linux machine (preferred) with an NVIDIA GPU for AI workloads; alternatively evaluate bhyve GPU passthrough on FreeBSD, but treat it as higher-risk.
+- Run ASR/embedding (and later optional LLM/RAG) on that Linux worker; do not overload FreeBSD `mediaserver` with GPU ML duties.
+- Data flow: worker reads audio from `mediaserver` (HTTP `/audio/{ID}` or read-only network access to media files), computes transcripts/embeddings, and writes vectors/payload to Qdrant. `mediaserver` queries Qdrant/search service over the network and exposes results to clients.
+- Track indexing state (indexed/not indexed/model version) so new or changed lectures can be processed incrementally.
+
 ## Verification
 
 Before reporting a task as finished, run (and fix anything they report):

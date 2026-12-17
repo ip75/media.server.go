@@ -36,6 +36,8 @@ type Media struct {
 	Teaser         pgtype.Text      `db:"teaser"`
 	JiraRef        pgtype.Text      `db:"jira_ref"`
 	Text           pgtype.Text      `db:"text"`
+	TextAI         pgtype.Text      `db:"text_ai"`
+	TextClaude     pgtype.Text      `db:"text_claude"`
 	OccurrenceDate pgtype.Date      `db:"occurrence_date"`
 	IssueDate      pgtype.Timestamp `db:"issue_date"`
 	CategoryID     pgtype.Uint32    `db:"category_id"`
