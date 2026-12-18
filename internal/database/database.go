@@ -20,10 +20,7 @@ const (
 // whitelists for dynamic SQL ordering — request enums are validated here,
 // never interpolated into SQL verbatim (AGENTS.md: SQL injection rule)
 var orderColumns = map[pb.OrderBy]string{
-	pb.OrderBy_verse:   "ms.verse",
-	pb.OrderBy_canto:   "ms.canto",
-	pb.OrderBy_chapter: "ms.chapter",
-	pb.OrderBy_date:    "m.occurrence_date",
+	pb.OrderBy_date: "m.occurrence_date",
 }
 
 var orderDirections = map[pb.Direction]string{
@@ -170,14 +167,9 @@ func (d *Database) GetFilteredMediaItems(filter *pb.MediaFilter) ([]schema.Media
 
 	query = d.Rebind(query)
 
-	filtered := []schema.FilteredMedia{}
-	if err := d.Select(&filtered, query, args...); err != nil {
-		return nil, err
-	}
-
 	var result []schema.Media
-	for _, m := range filtered {
-		result = append(result, m.Media)
+	if err := d.Select(&result, query, args...); err != nil {
+		return nil, err
 	}
 
 	return result, nil
@@ -185,12 +177,9 @@ func (d *Database) GetFilteredMediaItems(filter *pb.MediaFilter) ([]schema.Media
 
 func buildFilteredMediaItemsQuery(filter *pb.MediaFilter) (string, map[string]any, error) {
 	query := `
-		SELECT 
-			DISTINCT m.*, ms.canto, ms.chapter, ms.verse, ms.scripture_id
+		SELECT m.*
 		FROM media m 
 		LEFT JOIN collection_media cm ON m.id  = cm.media_id
-		LEFT JOIN media_scripture ms ON m.id  = ms.media_id 
-		LEFT JOIN category c ON m.category_id = c.id
 		LEFT join media_data md ON md.media_id = m.id
 		LEFT join media_tag mt ON mt.media_id = m.id
 		WHERE
@@ -216,16 +205,6 @@ func buildFilteredMediaItemsQuery(filter *pb.MediaFilter) (string, map[string]an
 		query += "AND cm.collection_id = :collection_id\n"
 	}
 
-	if filter.ScriptureId != 0 {
-		params["scripture_id"] = filter.ScriptureId
-		query += "AND ms.scripture_id = :scripture_id\n"
-	}
-
-	if filter.CategoryId != 0 {
-		params["category_id"] = filter.CategoryId
-		query += "AND c.category_id = :category_id\n"
-	}
-
 	if filter.LanguageId != 0 {
 		params["language"] = pb.Language_name[filter.LanguageId]
 		query += "AND m.language = :language\n"
@@ -240,21 +219,6 @@ func buildFilteredMediaItemsQuery(filter *pb.MediaFilter) (string, map[string]an
 	if len(filter.Tags) != 0 {
 		params["tags"] = filter.Tags
 		query += "AND mt.tag_id IN (:tags)\n"
-	}
-
-	if len(filter.Chapters) != 0 {
-		params["chapters"] = filter.Chapters
-		query += "AND ms.chapter IN (:chapters)\n"
-	}
-
-	if len(filter.Cantos) != 0 {
-		params["cantos"] = filter.Cantos
-		query += "AND ms.canto IN (:cantos)\n"
-	}
-
-	if len(filter.Verses) != 0 {
-		params["verses"] = filter.Verses
-		query += "AND ms.verse IN (:verses)\n"
 	}
 
 	// date filter
@@ -276,6 +240,8 @@ func buildFilteredMediaItemsQuery(filter *pb.MediaFilter) (string, map[string]an
 	if filter.WithTranscript {
 		query += "AND m.text IS NOT NULL\n"
 	}
+
+	query += "GROUP BY m.id\n"
 
 	// ordering and direction — whitelist only, never interpolate request strings into SQL
 	if filter.OrderBy != pb.OrderBy_none {

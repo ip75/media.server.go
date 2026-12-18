@@ -1,6 +1,7 @@
 package database
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -34,5 +35,77 @@ func TestBuildFilteredMediaItemsQueryDates(t *testing.T) {
 	}
 	if !gotTo.Equal(to) {
 		t.Fatalf("date_to = %v, want %v", gotTo, to)
+	}
+}
+
+func TestBuildFilteredMediaItemsQueryTitleSearch(t *testing.T) {
+	query, params, err := buildFilteredMediaItemsQuery(&pb.MediaFilter{
+		Title: "krsna",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if params["title"] != "krsna" {
+		t.Fatalf("title param = %v, want krsna", params["title"])
+	}
+	if !strings.Contains(query, "m.title ~ :title") {
+		t.Fatalf("query missing title filter:\n%s", query)
+	}
+	if !strings.Contains(query, "SELECT m.*") {
+		t.Fatalf("query should select media columns only:\n%s", query)
+	}
+	if strings.Contains(query, "DISTINCT m.*, ms.") {
+		t.Fatalf("query should not select scripture columns (causes duplicates):\n%s", query)
+	}
+	if !strings.Contains(query, "GROUP BY m.id") {
+		t.Fatalf("query missing GROUP BY m.id dedupe:\n%s", query)
+	}
+}
+
+func TestBuildFilteredMediaItemsQueryTagSearch(t *testing.T) {
+	query, params, err := buildFilteredMediaItemsQuery(&pb.MediaFilter{
+		Tags: []uint64{10, 20},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tags, ok := params["tags"].([]uint64)
+	if !ok || len(tags) != 2 || tags[0] != 10 || tags[1] != 20 {
+		t.Fatalf("tags param = %#v, want []uint64{10,20}", params["tags"])
+	}
+	if !strings.Contains(query, "mt.tag_id IN (:tags)") {
+		t.Fatalf("query missing tag filter:\n%s", query)
+	}
+	if !strings.Contains(query, "GROUP BY m.id") {
+		t.Fatalf("query missing GROUP BY m.id dedupe:\n%s", query)
+	}
+}
+
+func TestBuildFilteredMediaItemsQueryOmitsScriptureAndCategoryFilters(t *testing.T) {
+	query, params, err := buildFilteredMediaItemsQuery(&pb.MediaFilter{
+		ScriptureId: 1,
+		CategoryId:  2,
+		Chapters:    []uint32{3},
+		Cantos:      []uint32{4},
+		Verses:      []uint32{5},
+		Title:       "krsna",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(query, "media_scripture") || strings.Contains(query, "category") {
+		t.Fatalf("query should not reference scripture/category tables:\n%s", query)
+	}
+	if strings.Contains(query, "scripture_id") || strings.Contains(query, "chapter") || strings.Contains(query, "canto") || strings.Contains(query, "verse") {
+		t.Fatalf("query should not reference scripture/category filters:\n%s", query)
+	}
+	if _, ok := params["scripture_id"]; ok {
+		t.Fatalf("unexpected scripture_id param: %#v", params)
+	}
+	if _, ok := params["category_id"]; ok {
+		t.Fatalf("unexpected category_id param: %#v", params)
+	}
+	if params["title"] != "krsna" {
+		t.Fatalf("title param = %v, want krsna", params["title"])
 	}
 }
