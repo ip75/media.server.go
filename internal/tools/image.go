@@ -11,6 +11,9 @@ import (
 )
 
 func Base64Picture(imagePath string) string {
+	if imagePath == "" {
+		return ""
+	}
 
 	var path, base64Encoding string
 	path = env.GetConfig().General.AssetsPath
