@@ -37,6 +37,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 	"gitlab.com/bvgm/media-server/internal/env"
+	"gitlab.com/bvgm/media-server/internal/version"
 )
 
 // rootCmd represents the base command when called without any subcommands
@@ -111,6 +112,6 @@ func initConfig() {
 	cfg := env.GetConfig()
 	fmt.Fprintf(os.Stderr, "config loaded: listen=%q streamer=%q media_path=%q assets_path=%q version=%q audio_stream_base_url=%q tls_cert_file=%q tls_key_file=%q pg_dsn_set=%t\n",
 		cfg.General.Listen, cfg.General.Streamer, cfg.General.MediaPath, cfg.General.AssetsPath,
-		cfg.General.Version, cfg.General.AudioStreamBaseURL, cfg.General.TLSCertFile, cfg.General.TLSKeyFile, cfg.PostgreSQL.DSN != "")
+		version.Effective(cfg.General.Version), cfg.General.AudioStreamBaseURL, cfg.General.TLSCertFile, cfg.General.TLSKeyFile, cfg.PostgreSQL.DSN != "")
 
 }
