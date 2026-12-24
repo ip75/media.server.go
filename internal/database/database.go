@@ -53,9 +53,19 @@ const (
 	queryGetMediaListByCollectionID = `
 		SELECT m.*
 		FROM media m
-		JOIN collection_media cm ON cm.media_id = m.id 
-		WHERE cm.collection_id = $1
-		ORDER BY cm.ordern` // TODO: convert m.duration interval type into nanoseconds to get it in protobuf like a duration
+		JOIN collection_media cm ON cm.media_id = m.id
+		WHERE cm.collection_id IN (
+			WITH RECURSIVE subcollections(id) AS (
+				SELECT $1::integer
+				UNION
+				SELECT ch.children_id
+				FROM collection_hierarchy ch
+				JOIN subcollections s ON ch.parent_id = s.id
+			)
+			SELECT id FROM subcollections
+		)
+		GROUP BY m.id
+		ORDER BY MIN(cm.ordern)` // TODO: convert m.duration interval type into nanoseconds to get it in protobuf like a duration
 
 	queryCollections = `
 		SELECT c.* 
@@ -202,7 +212,17 @@ func buildFilteredMediaItemsQuery(filter *pb.MediaFilter) (string, map[string]an
 
 	if filter.CollectionId != 0 {
 		params["collection_id"] = filter.CollectionId
-		query += "AND cm.collection_id = :collection_id\n"
+		query += `AND cm.collection_id IN (
+	WITH RECURSIVE subcollections(id) AS (
+		SELECT CAST(:collection_id AS bigint)
+		UNION
+		SELECT ch.children_id
+		FROM collection_hierarchy ch
+		JOIN subcollections s ON ch.parent_id = s.id
+	)
+	SELECT id FROM subcollections
+)
+`
 	}
 
 	if filter.LanguageId != 0 {

@@ -84,6 +84,30 @@ func TestBuildFilteredMediaItemsQueryTagSearch(t *testing.T) {
 	}
 }
 
+func TestBuildFilteredMediaItemsQueryCollectionIncludesSubcollections(t *testing.T) {
+	query, params, err := buildFilteredMediaItemsQuery(&pb.MediaFilter{
+		CollectionId: 42,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if params["collection_id"] != uint64(42) {
+		t.Fatalf("collection_id param = %v, want 42", params["collection_id"])
+	}
+	if !strings.Contains(query, "WITH RECURSIVE subcollections(id) AS") {
+		t.Fatalf("query missing recursive subcollections CTE:\n%s", query)
+	}
+	if !strings.Contains(query, "collection_hierarchy") {
+		t.Fatalf("query missing collection_hierarchy expansion:\n%s", query)
+	}
+	if !strings.Contains(query, "GROUP BY m.id") {
+		t.Fatalf("query missing GROUP BY m.id dedupe:\n%s", query)
+	}
+	if strings.Contains(query, "AND cm.collection_id = :collection_id") {
+		t.Fatalf("query should not filter by exact collection only:\n%s", query)
+	}
+}
+
 func TestBuildFilteredMediaItemsQueryOmitsScriptureAndCategoryFilters(t *testing.T) {
 	query, params, err := buildFilteredMediaItemsQuery(&pb.MediaFilter{
 		ScriptureId: 1,
