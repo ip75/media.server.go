@@ -48,8 +48,11 @@ func TestBuildFilteredMediaItemsQueryTitleSearch(t *testing.T) {
 	if params["title"] != "krsna" {
 		t.Fatalf("title param = %v, want krsna", params["title"])
 	}
-	if !strings.Contains(query, "m.title ~ :title") {
-		t.Fatalf("query missing title filter:\n%s", query)
+	if !strings.Contains(query, "m.title ~* :title") {
+		t.Fatalf("query missing case-insensitive title filter:\n%s", query)
+	}
+	if strings.Contains(query, "m.title ~ :title") {
+		t.Fatalf("title filter should be case-insensitive (~*):\n%s", query)
 	}
 	if !strings.Contains(query, "SELECT m.*") {
 		t.Fatalf("query should select media columns only:\n%s", query)

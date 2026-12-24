@@ -197,7 +197,7 @@ func buildFilteredMediaItemsQuery(filter *pb.MediaFilter) (string, map[string]an
 
 	if filter.Title != "" {
 		params["title"] = filter.Title
-		query += "AND m.title ~ :title\n"
+		query += "AND m.title ~* :title\n"
 	}
 
 	if filter.CollectionId != 0 {
