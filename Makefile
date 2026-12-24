@@ -1,16 +1,12 @@
 .PHONY: all proto prepare build
 
-VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
-COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
-BUILD_DATE ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo unknown)
-LDFLAGS := -X gitlab.com/bvgm/media-server/internal/version.Version=$(VERSION) \
-	-X gitlab.com/bvgm/media-server/internal/version.Commit=$(COMMIT) \
-	-X gitlab.com/bvgm/media-server/internal/version.BuildDate=$(BUILD_DATE)
-
 all: build
 
 build: proto
-	go build -ldflags "$(LDFLAGS)" -o ./build/media-server ./app/main.go
+	VERSION=$$(git describe --tags --always --dirty 2>/dev/null || echo dev); \
+	COMMIT=$$(git rev-parse --short HEAD 2>/dev/null || echo unknown); \
+	BUILD_DATE=$$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo unknown); \
+	go build -ldflags "-X gitlab.com/bvgm/media-server/internal/version.Version=$$VERSION -X gitlab.com/bvgm/media-server/internal/version.Commit=$$COMMIT -X gitlab.com/bvgm/media-server/internal/version.BuildDate=$$BUILD_DATE" -o ./build/media-server ./app/main.go
 
 proto:
 	cd api/proto && buf generate

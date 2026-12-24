@@ -14,6 +14,7 @@ Repo layout: `TODO(owner)`
 Database and migrations: `TODO(owner): engine, driver/ORM, where migrations live`
 Config and secrets: `TODO(owner)`
 Dev OS / deploy target: `TODO(owner)` (if dev is Windows: use `path/filepath`, no bash-only scripts)
+- Build and runtime must work on Linux and FreeBSD. Makefiles/scripts must be compatible with both GNU make and BSD make; if portability is impractical, add separate targets/recipes. For platform-specific tasks in code, keep shared logic portable and isolate OS differences behind build tags or OS-specific files.
 
 ## How to work with me
 
