@@ -1,0 +1,17 @@
+stages:
+  - test
+
+go-build:
+  stage: test
+  image: golang:1.27
+  variables:
+    GOPATH: "$CI_PROJECT_DIR/.gopath"
+  cache:
+    paths:
+      - .gopath/pkg/mod/
+  before_script:
+    - mkdir -p .gopath
+    - export PATH="$PATH:$GOPATH/bin"
+  script:
+    - go version
+    - go build ./...
