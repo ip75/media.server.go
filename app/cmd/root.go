@@ -64,6 +64,7 @@ func Execute() {
 var configFile string
 
 func init() {
+	rootCmd.Version = version.Get()
 	cobra.OnInitialize(initConfig)
 
 	rootCmd.PersistentFlags().StringVar(&configFile, "config", "", "config file (default is ./.server.json)")
