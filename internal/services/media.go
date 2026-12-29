@@ -1,26 +1,29 @@
 package services
 
 import (
+	"context"
 	"log/slog"
 
 	pb "gitlab.com/bvgm/media-server/api/proto"
 	"gitlab.com/bvgm/media-server/internal/database"
+	"gitlab.com/bvgm/media-server/internal/database/schema"
+	"gitlab.com/bvgm/media-server/internal/semantic"
 )
 
 type mediaServer struct {
 	pb.UnimplementedMediaServiceServer
-	mediaDatabase *database.Database
+	mediaDatabase  *database.Database
+	semanticClient *semantic.Client
 }
 
-func NewMediaServer(db *database.Database) *mediaServer {
-
-	return &mediaServer{mediaDatabase: db}
+func NewMediaServer(db *database.Database, semanticClient *semantic.Client) *mediaServer {
+	return &mediaServer{mediaDatabase: db, semanticClient: semanticClient}
 }
 
 func (m mediaServer) GetMediaListByFilter(filter *pb.MediaFilter, stream pb.MediaService_GetMediaListByFilterServer) error {
 	slog.Info("get media list by filter", "filter", filter)
 
-	mediaList, err := m.mediaDatabase.GetFilteredMediaItems(filter)
+	mediaList, scores, err := m.getFilteredMedia(filter)
 	if err != nil {
 		slog.Error("get media list by filter", "error", err)
 		return err
@@ -57,6 +60,11 @@ func (m mediaServer) GetMediaListByFilter(filter *pb.MediaFilter, stream pb.Medi
 			slog.Error("convert media to stream", "error", err)
 			return err
 		}
+		if s, ok := scores[id]; ok {
+			item.SemanticScore = s.Score
+			item.MatchStartSec = s.StartSec
+			item.MatchEndSec = s.EndSec
+		}
 
 		err = stream.Send(item)
 		if err != nil {
@@ -68,6 +76,62 @@ func (m mediaServer) GetMediaListByFilter(filter *pb.MediaFilter, stream pb.Medi
 	slog.Info("media list sent", "count", len(mediaList))
 
 	return nil
+}
+
+type semanticMatch struct {
+	Score    float32
+	StartSec uint32
+	EndSec   uint32
+}
+
+func (m mediaServer) getFilteredMedia(filter *pb.MediaFilter) ([]schema.Media, map[uint64]semanticMatch, error) {
+	if filter.SemanticQuery == "" || m.semanticClient == nil || !m.semanticClient.Enabled() {
+		mediaList, err := m.mediaDatabase.GetFilteredMediaItems(filter)
+		return mediaList, nil, err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), m.semanticClient.SearchTimeout())
+	defer cancel()
+
+	limit := filter.PageSize
+	if limit == 0 {
+		limit = 20
+	}
+	hits, err := m.semanticClient.SearchText(ctx, filter.SemanticQuery, limit)
+	if err != nil {
+		return nil, nil, err
+	}
+	if len(hits) == 0 {
+		return []schema.Media{}, map[uint64]semanticMatch{}, nil
+	}
+
+	ids := make([]uint64, 0, len(hits))
+	scores := make(map[uint64]semanticMatch, len(hits))
+	seen := map[uint64]bool{}
+	for _, hit := range hits {
+		if seen[hit.MediaID] {
+			continue
+		}
+		seen[hit.MediaID] = true
+		ids = append(ids, hit.MediaID)
+		scores[hit.MediaID] = semanticMatch{Score: hit.Score, StartSec: hit.StartSec, EndSec: hit.EndSec}
+	}
+
+	items, err := m.mediaDatabase.GetMediaItemsByIDs(ids)
+	if err != nil {
+		return nil, nil, err
+	}
+	byID := make(map[uint64]schema.Media, len(items))
+	for _, item := range items {
+		byID[uint64(item.ID.Uint32)] = item
+	}
+	ordered := make([]schema.Media, 0, len(ids))
+	for _, id := range ids {
+		if item, ok := byID[id]; ok {
+			ordered = append(ordered, item)
+		}
+	}
+	return ordered, scores, nil
 }
 
 func (m mediaServer) GetCollectionMedia(collectionID *pb.ID, stream pb.MediaService_GetCollectionMediaServer) error {

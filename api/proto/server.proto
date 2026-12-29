@@ -89,6 +89,7 @@ message MediaFilter {
   bool with_transcript = 170;
   OrderBy order_by = 180;
   Direction direction = 190;
+  string semantic_query = 200;
 }
 
 message MediaItem {
@@ -114,6 +115,9 @@ message MediaItem {
   repeated MediaScripture scriptures = 200;
   repeated MediaAttribute attributes = 210;
   repeated Tag tags = 220;
+  float semantic_score = 230;
+  uint32 match_start_sec = 240;
+  uint32 match_end_sec = 250;
 }
 
 message Category {

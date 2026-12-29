@@ -584,6 +584,7 @@ type MediaFilter struct {
 	WithTranscript bool                   `protobuf:"varint,170,opt,name=with_transcript,json=withTranscript,proto3" json:"with_transcript,omitempty"`
 	OrderBy        OrderBy                `protobuf:"varint,180,opt,name=order_by,json=orderBy,proto3,enum=media.v1.OrderBy" json:"order_by,omitempty"`
 	Direction      Direction              `protobuf:"varint,190,opt,name=direction,proto3,enum=media.v1.Direction" json:"direction,omitempty"`
+	SemanticQuery  string                 `protobuf:"bytes,200,opt,name=semantic_query,json=semanticQuery,proto3" json:"semantic_query,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -751,6 +752,13 @@ func (x *MediaFilter) GetDirection() Direction {
 	return Direction_ASC
 }
 
+func (x *MediaFilter) GetSemanticQuery() string {
+	if x != nil {
+		return x.SemanticQuery
+	}
+	return ""
+}
+
 type MediaItem struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	ID             uint64                 `protobuf:"varint,10,opt,name=ID,proto3" json:"ID,omitempty"`
@@ -775,6 +783,9 @@ type MediaItem struct {
 	Scriptures     []*MediaScripture      `protobuf:"bytes,200,rep,name=scriptures,proto3" json:"scriptures,omitempty"`
 	Attributes     []*MediaAttribute      `protobuf:"bytes,210,rep,name=attributes,proto3" json:"attributes,omitempty"`
 	Tags           []*Tag                 `protobuf:"bytes,220,rep,name=tags,proto3" json:"tags,omitempty"`
+	SemanticScore  float32                `protobuf:"fixed32,230,opt,name=semantic_score,json=semanticScore,proto3" json:"semantic_score,omitempty"`
+	MatchStartSec  uint32                 `protobuf:"varint,240,opt,name=match_start_sec,json=matchStartSec,proto3" json:"match_start_sec,omitempty"`
+	MatchEndSec    uint32                 `protobuf:"varint,250,opt,name=match_end_sec,json=matchEndSec,proto3" json:"match_end_sec,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -961,6 +972,27 @@ func (x *MediaItem) GetTags() []*Tag {
 		return x.Tags
 	}
 	return nil
+}
+
+func (x *MediaItem) GetSemanticScore() float32 {
+	if x != nil {
+		return x.SemanticScore
+	}
+	return 0
+}
+
+func (x *MediaItem) GetMatchStartSec() uint32 {
+	if x != nil {
+		return x.MatchStartSec
+	}
+	return 0
+}
+
+func (x *MediaItem) GetMatchEndSec() uint32 {
+	if x != nil {
+		return x.MatchEndSec
+	}
+	return 0
 }
 
 type Category struct {
@@ -1856,7 +1888,7 @@ const file_server_proto_rawDesc = "" +
 	"\avisible\x18\xb4\x01 \x01(\bR\avisible\x12/\n" +
 	"\blocation\x18\xbe\x01 \x01(\v2\x12.media.v1.LocationR\blocation\x12\"\n" +
 	"\forder_number\x18\xc8\x01 \x01(\rR\vorderNumber\x12%\n" +
-	"\x0eis_show_detail\x18\xd2\x01 \x01(\bR\fisShowDetail\"\xb3\x05\n" +
+	"\x0eis_show_detail\x18\xd2\x01 \x01(\bR\fisShowDetail\"\xdb\x05\n" +
 	"\vMediaFilter\x12'\n" +
 	"\x04type\x18\n" +
 	" \x01(\x0e2\x13.media.v1.MediaTypeR\x04type\x12\x14\n" +
@@ -1882,7 +1914,8 @@ const file_server_proto_rawDesc = "" +
 	"with_video\x18\xa0\x01 \x01(\bR\twithVideo\x12(\n" +
 	"\x0fwith_transcript\x18\xaa\x01 \x01(\bR\x0ewithTranscript\x12-\n" +
 	"\border_by\x18\xb4\x01 \x01(\x0e2\x11.media.v1.OrderByR\aorderBy\x122\n" +
-	"\tdirection\x18\xbe\x01 \x01(\x0e2\x13.media.v1.DirectionR\tdirection\"\xec\x06\n" +
+	"\tdirection\x18\xbe\x01 \x01(\x0e2\x13.media.v1.DirectionR\tdirection\x12&\n" +
+	"\x0esemantic_query\x18\xc8\x01 \x01(\tR\rsemanticQuery\"\xe2\a\n" +
 	"\tMediaItem\x12\x0e\n" +
 	"\x02ID\x18\n" +
 	" \x01(\x04R\x02ID\x12'\n" +
@@ -1913,7 +1946,10 @@ const file_server_proto_rawDesc = "" +
 	"\n" +
 	"attributes\x18\xd2\x01 \x03(\v2\x18.media.v1.MediaAttributeR\n" +
 	"attributes\x12\"\n" +
-	"\x04tags\x18\xdc\x01 \x03(\v2\r.media.v1.TagR\x04tags\".\n" +
+	"\x04tags\x18\xdc\x01 \x03(\v2\r.media.v1.TagR\x04tags\x12&\n" +
+	"\x0esemantic_score\x18\xe6\x01 \x01(\x02R\rsemanticScore\x12'\n" +
+	"\x0fmatch_start_sec\x18\xf0\x01 \x01(\rR\rmatchStartSec\x12#\n" +
+	"\rmatch_end_sec\x18\xfa\x01 \x01(\rR\vmatchEndSec\".\n" +
 	"\bCategory\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\"j\n" +
