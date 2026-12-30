@@ -138,6 +138,21 @@ func (c *Client) EnsureCollection(ctx context.Context, vectorSize uint64) error 
 	})
 }
 
+func (c *Client) DeleteCollection(ctx context.Context) error {
+	qc, err := c.qdrantClient()
+	if err != nil {
+		return err
+	}
+	exists, err := qc.CollectionExists(ctx, c.cfg.QdrantCollection)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return nil
+	}
+	return qc.DeleteCollection(ctx, c.cfg.QdrantCollection)
+}
+
 func (c *Client) Count(ctx context.Context) (uint64, error) {
 	qc, err := c.qdrantClient()
 	if err != nil {
@@ -253,16 +268,22 @@ func (c *Client) IndexMediaTexts(ctx context.Context, items []MediaText) error {
 	if !c.Enabled() || len(items) == 0 {
 		return nil
 	}
-	count, err := c.Count(ctx)
-	if err == nil && count > 0 {
-		slog.Info("semantic index already exists, skipping", "collection", c.cfg.QdrantCollection, "points", count)
-		return nil
-	}
 	slog.Info("semantic indexing started", "items", len(items))
 
 	const batchSize = 16
+	indexed := 0
+	skipped := 0
 	for i := 0; i < len(items); i++ {
 		item := items[i]
+
+		exists, err := c.mediaIndexed(ctx, item.ID)
+		if err != nil {
+			slog.Warn("semantic index existence check failed, will index", "media_id", item.ID, "error", err)
+		} else if exists {
+			skipped++
+			continue
+		}
+
 		chunks := SplitText(item.Text, DefaultChunkOptions())
 		if len(chunks) == 0 {
 			continue
@@ -304,10 +325,33 @@ func (c *Client) IndexMediaTexts(ctx context.Context, items []MediaText) error {
 				return fmt.Errorf("upsert media_id=%d: %w", item.ID, err)
 			}
 		}
-		if (i+1)%50 == 0 {
-			slog.Info("semantic indexing progress", "indexed_media", i+1, "total", len(items))
+		indexed++
+		if (indexed+skipped)%50 == 0 {
+			slog.Info("semantic indexing progress", "processed", indexed+skipped, "indexed", indexed, "skipped", skipped, "total", len(items))
 		}
 	}
-	slog.Info("semantic indexing finished", "items", len(items))
+	slog.Info("semantic indexing finished", "indexed", indexed, "skipped", skipped, "total", len(items))
 	return nil
+}
+
+func (c *Client) mediaIndexed(ctx context.Context, mediaID uint64) (bool, error) {
+	qc, err := c.qdrantClient()
+	if err != nil {
+		return false, err
+	}
+	count, err := qc.Count(ctx, &qdrant.CountPoints{
+		CollectionName: c.cfg.QdrantCollection,
+		Exact:          qdrant.PtrOf(true),
+		Filter: &qdrant.Filter{
+			Must: []*qdrant.Condition{qdrant.NewMatchInt("media_id", int64(mediaID))},
+		},
+	})
+	if err != nil {
+		// Collection may not exist yet.
+		if strings.Contains(err.Error(), "Not found") || strings.Contains(err.Error(), "doesn't exist") {
+			return false, nil
+		}
+		return false, err
+	}
+	return count > 0, nil
 }

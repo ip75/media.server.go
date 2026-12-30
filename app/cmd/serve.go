@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"context"
 	"log/slog"
 	"net"
 	"net/url"
@@ -122,25 +121,6 @@ func launchServer() {
 	pb.RegisterMediaServiceServer(grpcServer, services.NewMediaServer(&database, semanticClient))
 	pb.RegisterUserServiceServer(grpcServer, services.NewUserServer(&database))
 	pb.RegisterConfigServiceServer(grpcServer, services.NewConfigServer(config))
-
-	if semanticClient.Enabled() {
-		go func() {
-			indexTimeout := time.Duration(config.Qdrant.IndexTimeoutSeconds) * time.Second
-			if indexTimeout <= 0 {
-				indexTimeout = 30 * time.Minute
-			}
-			ctx, cancel := context.WithTimeout(context.Background(), indexTimeout)
-			defer cancel()
-			items, err := database.GetSemanticIndexMedia()
-			if err != nil {
-				slog.Error("semantic index load failed", "error", err)
-				return
-			}
-			if err := semanticClient.IndexMediaTexts(ctx, items); err != nil {
-				slog.Error("semantic indexing failed", "error", err)
-			}
-		}()
-	}
 
 	go func() {
 		if err = grpcServer.Serve(listener); err != nil {

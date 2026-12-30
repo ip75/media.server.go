@@ -1,19 +1,31 @@
-
 {
-    "general": {
-        "listen": ":30000",
-        "assets_path": "testing/assets/",
-		"media_path": "testing",
-        "streamer": ":40000",
-        "version": "dev",
-        "audio_stream_base_url": "https://localhost:40000",
-        "tls_cert_file": "/srv/ssl/goswami.ru.cer",
-        "tls_key_file": "/srv/ssl/goswami.ru.key"
-    },
-    "postgresql": {
-        "dsn" : "postgres://www:www@10.108.3.1:5432/bvg?sslmode=disable",
-        "max_open_connections" : 1000,
-        "max_idle_connections" : 2000
-    }
+  "general": {
+    "listen": ":30000",
+    "assets_path": "testing/assets/",
+    "media_path": "testing",
+    "streamer": ":40000",
+    "version": "dev",
+    "audio_stream_base_url": "https://localhost:40000",
+    "tls_cert_file": "/srv/ssl/goswami.ru.cer",
+    "tls_key_file": "/srv/ssl/goswami.ru.key"
+  },
+  "postgresql": {
+    "dsn": "postgres://www:www@10.108.3.1:5432/bvg?sslmode=disable",
+    "max_open_connections": 1000,
+    "max_idle_connections": 2000
+  },
+  "qdrant": {
+    "host": "localhost",
+    "port": 6334,
+    "collection": "media_transcripts",
+    "api_key": "",
+    "use_tls": false,
+    "search_timeout_seconds": 10,
+    "index_timeout_seconds": 1800
+  },
+  "embeddings": {
+    "base_url": "http://neural.bvgm.su:11434/v1",
+    "model": "qwen3-embed-8b",
+    "timeout_seconds": 60
+  }
 }
-
