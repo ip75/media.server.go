@@ -185,8 +185,8 @@ func (c *Client) Search(ctx context.Context, vector []float32, limit uint64) ([]
 	result, err := qc.Query(ctx, &qdrant.QueryPoints{
 		CollectionName: c.cfg.QdrantCollection,
 		Query:          qdrant.NewQueryDense(vector),
-		Limit:          new(limit),
-		WithPayload:    qdrant.NewWithPayload(true),
+		Limit:          qdrant.PtrOf(limit),
+		WithPayload:    qdrant.NewWithPayloadInclude("media_id", "start_sec", "end_sec", "chunk_index"),
 	})
 	if err != nil {
 		return nil, err
