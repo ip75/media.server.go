@@ -1,11 +1,16 @@
 package cmd
 
 import (
+	"context"
+	"errors"
 	"log/slog"
 	"net"
+	"net/http"
 	"net/url"
 	"os"
+	"os/signal"
 	"regexp"
+	"syscall"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -122,15 +127,47 @@ func launchServer() {
 	pb.RegisterUserServiceServer(grpcServer, services.NewUserServer(&database))
 	pb.RegisterConfigServiceServer(grpcServer, services.NewConfigServer(config))
 
+	streamer := services.NewMediaStreamer(&database, config)
+	errCh := make(chan error, 2)
+
 	go func() {
-		if err = grpcServer.Serve(listener); err != nil {
-			slog.Error("grpc server stopped", "error", err)
-			os.Exit(1)
+		if err := grpcServer.Serve(listener); err != nil {
+			errCh <- err
 		}
 	}()
 
-	if err = services.NewMediaStreamer(&database, config).Serve(); err != nil {
-		slog.Error("media streaming failed", "error", err)
-		os.Exit(1)
+	go func() {
+		if err := streamer.Serve(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			errCh <- err
+		}
+	}()
+
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
+
+	select {
+	case sig := <-sigCh:
+		slog.Info("shutdown signal received", "signal", sig.String())
+	case err := <-errCh:
+		slog.Error("server stopped unexpectedly", "error", err)
 	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := streamer.Shutdown(ctx); err != nil {
+		slog.Error("audio streamer shutdown failed", "error", err)
+	}
+
+	grpcDone := make(chan struct{})
+	go func() {
+		grpcServer.GracefulStop()
+		close(grpcDone)
+	}()
+	select {
+	case <-grpcDone:
+	case <-ctx.Done():
+		slog.Warn("grpc graceful stop timeout, forcing stop")
+		grpcServer.Stop()
+	}
+	slog.Info("server stopped")
 }

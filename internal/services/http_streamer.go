@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -18,6 +19,7 @@ import (
 type MediaStreamer struct {
 	mediaDatabase *database.Database
 	config        *env.Config
+	server        *http.Server
 }
 
 func NewMediaStreamer(db *database.Database, config *env.Config) *MediaStreamer {
@@ -39,6 +41,7 @@ func (ms *MediaStreamer) Serve() error {
 		WriteTimeout: 15 * time.Second,
 		ReadTimeout:  15 * time.Second,
 	}
+	ms.server = srv
 
 	router.HandleFunc("/audio/{ID}", ms.MediaItemStreamHandler).Methods(http.MethodGet)
 
@@ -54,6 +57,13 @@ func (ms *MediaStreamer) Serve() error {
 
 	slog.Info("audio streamer starting without TLS", "addr", ms.config.General.Streamer)
 	return srv.ListenAndServe()
+}
+
+func (ms *MediaStreamer) Shutdown(ctx context.Context) error {
+	if ms.server == nil {
+		return nil
+	}
+	return ms.server.Shutdown(ctx)
 }
 
 func (ms *MediaStreamer) MediaItemStreamHandler(w http.ResponseWriter, req *http.Request) {
