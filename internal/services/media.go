@@ -97,7 +97,11 @@ func (m mediaServer) getFilteredMedia(filter *pb.MediaFilter) ([]schema.Media, m
 	if limit == 0 {
 		limit = 20
 	}
-	hits, err := m.semanticClient.SearchText(ctx, filter.SemanticQuery, limit)
+	offset := filter.PageNumber * limit
+	want := offset + limit
+	// Over-fetch chunks, then dedupe to unique media for requested page.
+	qLimit := want * 10
+	hits, err := m.semanticClient.SearchText(ctx, filter.SemanticQuery, qLimit)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -105,8 +109,8 @@ func (m mediaServer) getFilteredMedia(filter *pb.MediaFilter) ([]schema.Media, m
 		return []schema.Media{}, map[uint64]semanticMatch{}, nil
 	}
 
-	ids := make([]uint64, 0, len(hits))
-	scores := make(map[uint64]semanticMatch, len(hits))
+	ids := make([]uint64, 0, want)
+	scores := make(map[uint64]semanticMatch, want)
 	seen := map[uint64]bool{}
 	for _, hit := range hits {
 		if seen[hit.MediaID] {
@@ -115,7 +119,14 @@ func (m mediaServer) getFilteredMedia(filter *pb.MediaFilter) ([]schema.Media, m
 		seen[hit.MediaID] = true
 		ids = append(ids, hit.MediaID)
 		scores[hit.MediaID] = semanticMatch{Score: hit.Score, StartSec: hit.StartSec, EndSec: hit.EndSec}
+		if uint32(len(ids)) >= want {
+			break
+		}
 	}
+	if offset >= uint32(len(ids)) {
+		return []schema.Media{}, map[uint64]semanticMatch{}, nil
+	}
+	ids = ids[offset:]
 
 	items, err := m.mediaDatabase.GetMediaItemsByIDs(ids)
 	if err != nil {
