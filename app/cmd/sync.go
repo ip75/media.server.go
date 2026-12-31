@@ -66,8 +66,10 @@ func runSync(fresh bool) {
 		QdrantUseTLS:     config.Qdrant.UseTLS,
 		EmbeddingsURL:    config.Embeddings.BaseURL,
 		EmbeddingsModel:  config.Embeddings.Model,
+		QueryInstruction: config.Embeddings.QueryInstruction,
 		Timeout:          time.Duration(config.Embeddings.TimeoutSeconds) * time.Second,
 		SearchTimeout:    time.Duration(config.Qdrant.SearchTimeoutSeconds) * time.Second,
+		ScoreThreshold:   config.Qdrant.ScoreThreshold,
 	})
 	if !semanticClient.Enabled() {
 		slog.Error("semantic sync is not configured (qdrant/embeddings settings required)")

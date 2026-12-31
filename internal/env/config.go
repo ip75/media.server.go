@@ -20,19 +20,21 @@ type Config struct {
 	} `mapstructure:"postgresql"`
 
 	Qdrant struct {
-		Host                 string `mapstructure:"host"`
-		Port                 int    `mapstructure:"port"`
-		Collection           string `mapstructure:"collection"`
-		APIKey               string `mapstructure:"api_key"`
-		UseTLS               bool   `mapstructure:"use_tls"`
-		SearchTimeoutSeconds int    `mapstructure:"search_timeout_seconds"`
-		IndexTimeoutSeconds  int    `mapstructure:"index_timeout_seconds"`
+		Host                 string  `mapstructure:"host"`
+		Port                 int     `mapstructure:"port"`
+		Collection           string  `mapstructure:"collection"`
+		APIKey               string  `mapstructure:"api_key"`
+		UseTLS               bool    `mapstructure:"use_tls"`
+		SearchTimeoutSeconds int     `mapstructure:"search_timeout_seconds"`
+		IndexTimeoutSeconds  int     `mapstructure:"index_timeout_seconds"`
+		ScoreThreshold       float32 `mapstructure:"score_threshold"`
 	} `mapstructure:"qdrant"`
 
 	Embeddings struct {
-		BaseURL        string `mapstructure:"base_url"`
-		Model          string `mapstructure:"model"`
-		TimeoutSeconds int    `mapstructure:"timeout_seconds"`
+		BaseURL          string `mapstructure:"base_url"`
+		Model            string `mapstructure:"model"`
+		TimeoutSeconds   int    `mapstructure:"timeout_seconds"`
+		QueryInstruction string `mapstructure:"query_instruction"`
 	} `mapstructure:"embeddings"`
 }
 

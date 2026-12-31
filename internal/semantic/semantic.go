@@ -22,9 +22,13 @@ type Config struct {
 	QdrantUseTLS     bool
 	EmbeddingsURL    string
 	EmbeddingsModel  string
+	QueryInstruction string
 	Timeout          time.Duration
 	SearchTimeout    time.Duration
+	ScoreThreshold   float32
 }
+
+const defaultQueryInstruction = "Instruct: Given a voice search query, retrieve relevant lecture transcript passages that answer the query\nQuery:"
 
 type Client struct {
 	cfg    Config
@@ -56,6 +60,9 @@ func New(cfg Config) *Client {
 	}
 	if cfg.QdrantCollection == "" {
 		cfg.QdrantCollection = "media_transcripts"
+	}
+	if cfg.QueryInstruction == "" {
+		cfg.QueryInstruction = defaultQueryInstruction
 	}
 	return &Client{cfg: cfg, http: &http.Client{Timeout: cfg.Timeout}}
 }
@@ -182,12 +189,16 @@ func (c *Client) Search(ctx context.Context, vector []float32, limit uint64) ([]
 	if err != nil {
 		return nil, err
 	}
-	result, err := qc.Query(ctx, &qdrant.QueryPoints{
+	req := &qdrant.QueryPoints{
 		CollectionName: c.cfg.QdrantCollection,
 		Query:          qdrant.NewQueryDense(vector),
 		Limit:          qdrant.PtrOf(limit),
 		WithPayload:    qdrant.NewWithPayloadInclude("media_id", "start_sec", "end_sec", "chunk_index"),
-	})
+	}
+	if c.cfg.ScoreThreshold > 0 {
+		req.ScoreThreshold = &c.cfg.ScoreThreshold
+	}
+	result, err := qc.Query(ctx, req)
 	if err != nil {
 		return nil, err
 	}
@@ -254,7 +265,7 @@ func (c *Client) SearchText(ctx context.Context, query string, limit uint32) ([]
 	if query == "" {
 		return nil, nil
 	}
-	vectors, err := c.Embed(ctx, []string{query})
+	vectors, err := c.Embed(ctx, []string{c.cfg.QueryInstruction + query})
 	if err != nil {
 		return nil, err
 	}

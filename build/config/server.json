@@ -21,11 +21,13 @@
     "api_key": "",
     "use_tls": false,
     "search_timeout_seconds": 10,
-    "index_timeout_seconds": 1800
+    "index_timeout_seconds": 1800,
+    "score_threshold": 0.0
   },
   "embeddings": {
     "base_url": "http://neural.bvgm.su:11434/v1",
     "model": "qwen3-embed-8b",
-    "timeout_seconds": 60
+    "timeout_seconds": 60,
+    "query_instruction": ""
   }
 }
