@@ -82,6 +82,12 @@ func runSync(fresh bool) {
 		os.Exit(1)
 	}
 
+	items, err := db.GetSemanticIndexMedia()
+	if err != nil {
+		slog.Error("semantic index load failed", "error", err)
+		os.Exit(1)
+	}
+
 	indexTimeout := time.Duration(config.Qdrant.IndexTimeoutSeconds) * time.Second
 	if indexTimeout <= 0 {
 		indexTimeout = 30 * time.Minute
@@ -97,11 +103,6 @@ func runSync(fresh bool) {
 		}
 	}
 
-	items, err := db.GetSemanticIndexMedia()
-	if err != nil {
-		slog.Error("semantic index load failed", "error", err)
-		os.Exit(1)
-	}
 	if err := semanticClient.IndexMediaTexts(ctx, items); err != nil {
 		slog.Error("semantic indexing failed", "error", err)
 		os.Exit(1)

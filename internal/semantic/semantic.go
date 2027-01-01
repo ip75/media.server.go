@@ -9,9 +9,12 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/qdrant/go-client/qdrant"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type Config struct {
@@ -31,9 +34,11 @@ type Config struct {
 const defaultQueryInstruction = "Instruct: Given a voice search query, retrieve relevant lecture transcript passages that answer the query\nQuery:"
 
 type Client struct {
-	cfg    Config
-	http   *http.Client
-	qdrant *qdrant.Client
+	cfg         Config
+	http        *http.Client
+	qdrantOnce  sync.Once
+	qdrant      *qdrant.Client
+	qdrantErr   error
 }
 
 type SearchHit struct {
@@ -76,28 +81,31 @@ func (c *Client) SearchTimeout() time.Duration {
 }
 
 func (c *Client) qdrantClient() (*qdrant.Client, error) {
-	if c.qdrant != nil {
-		return c.qdrant, nil
-	}
-	port := c.cfg.QdrantPort
-	if port == 0 {
-		port = 6334
-	}
-	host := c.cfg.QdrantHost
-	if host == "" {
-		host = "localhost"
-	}
-	client, err := qdrant.NewClient(&qdrant.Config{
-		Host:                   host,
-		Port:                   port,
-		APIKey:                 c.cfg.QdrantAPIKey,
-		UseTLS:                 c.cfg.QdrantUseTLS,
-		SkipCompatibilityCheck: true,
+	c.qdrantOnce.Do(func() {
+		port := c.cfg.QdrantPort
+		if port == 0 {
+			port = 6334
+		}
+		host := c.cfg.QdrantHost
+		if host == "" {
+			host = "localhost"
+		}
+		client, err := qdrant.NewClient(&qdrant.Config{
+			Host:                   host,
+			Port:                   port,
+			APIKey:                 c.cfg.QdrantAPIKey,
+			UseTLS:                 c.cfg.QdrantUseTLS,
+			SkipCompatibilityCheck: true,
+		})
+		if err != nil {
+			c.qdrantErr = err
+			return
+		}
+		c.qdrant = client
 	})
-	if err != nil {
-		return nil, err
+	if c.qdrantErr != nil {
+		return nil, c.qdrantErr
 	}
-	c.qdrant = client
 	return c.qdrant, nil
 }
 
@@ -108,18 +116,41 @@ func (c *Client) Embed(ctx context.Context, inputs []string) ([][]float32, error
 	}
 	var resp struct {
 		Data []struct {
+			Index     int       `json:"index"`
 			Embedding []float32 `json:"embedding"`
 		} `json:"data"`
 	}
 	if err := c.doJSON(ctx, http.MethodPost, strings.TrimRight(c.cfg.EmbeddingsURL, "/")+"/embeddings", body, &resp); err != nil {
 		return nil, err
 	}
-	out := make([][]float32, 0, len(resp.Data))
-	for _, d := range resp.Data {
-		out = append(out, d.Embedding)
+	if len(resp.Data) != len(inputs) {
+		return nil, fmt.Errorf("embeddings count mismatch: got %d want %d", len(resp.Data), len(inputs))
 	}
-	if len(out) != len(inputs) {
-		return nil, fmt.Errorf("embeddings count mismatch: got %d want %d", len(out), len(inputs))
+	out := make([][]float32, len(inputs))
+	hasNonZeroIndex := false
+	for _, d := range resp.Data {
+		if d.Index != 0 {
+			hasNonZeroIndex = true
+			break
+		}
+	}
+	if !hasNonZeroIndex && len(resp.Data) > 1 {
+		// Server omitted index field; assume response order matches input.
+		for i, d := range resp.Data {
+			out[i] = d.Embedding
+		}
+		return out, nil
+	}
+	seen := make([]bool, len(inputs))
+	for _, d := range resp.Data {
+		if d.Index < 0 || d.Index >= len(inputs) {
+			return nil, fmt.Errorf("embedding index out of range: %d", d.Index)
+		}
+		if seen[d.Index] {
+			return nil, fmt.Errorf("duplicate embedding index: %d", d.Index)
+		}
+		out[d.Index] = d.Embedding
+		seen[d.Index] = true
 	}
 	return out, nil
 }
@@ -281,24 +312,40 @@ func (c *Client) IndexMediaTexts(ctx context.Context, items []MediaText) error {
 	}
 	slog.Info("semantic indexing started", "items", len(items))
 
-	const batchSize = 16
+	const (
+		batchSize    = 16
+		maxChunkSlots = 100000
+	)
 	indexed := 0
 	skipped := 0
 	for i := 0; i < len(items); i++ {
 		item := items[i]
-
-		exists, err := c.mediaIndexed(ctx, item.ID)
-		if err != nil {
-			slog.Warn("semantic index existence check failed, will index", "media_id", item.ID, "error", err)
-		} else if exists {
-			skipped++
-			continue
-		}
-
 		chunks := SplitText(item.Text, DefaultChunkOptions())
 		if len(chunks) == 0 {
 			continue
 		}
+		if len(chunks) >= maxChunkSlots {
+			return fmt.Errorf("media_id=%d has too many chunks (%d)", item.ID, len(chunks))
+		}
+
+		existing, err := c.mediaPointCount(ctx, item.ID)
+		if err != nil {
+			return fmt.Errorf("count indexed points media_id=%d: %w", item.ID, err)
+		}
+		if existing == uint64(len(chunks)) {
+			skipped++
+			if (indexed+skipped)%50 == 0 {
+				slog.Info("semantic indexing progress", "processed", indexed+skipped, "indexed", indexed, "skipped", skipped, "total", len(items))
+			}
+			continue
+		}
+		if existing > 0 {
+			// Partial or stale index (text/chunking changed): reindex item cleanly.
+			if err := c.DeleteMediaPoints(ctx, item.ID); err != nil {
+				return fmt.Errorf("delete stale points media_id=%d: %w", item.ID, err)
+			}
+		}
+
 		for start := 0; start < len(chunks); start += batchSize {
 			end := start + batchSize
 			if end > len(chunks) {
@@ -319,7 +366,7 @@ func (c *Client) IndexMediaTexts(ctx context.Context, items []MediaText) error {
 			for j, vec := range vectors {
 				chunkIndex := uint32(start + j)
 				points = append(points, &qdrant.PointStruct{
-					Id:      qdrant.NewIDNum(item.ID*100000 + uint64(chunkIndex)),
+					Id:      qdrant.NewIDNum(item.ID*uint64(maxChunkSlots) + uint64(chunkIndex)),
 					Vectors: qdrant.NewVectorsDense(vec),
 					Payload: qdrant.NewValueMap(map[string]any{
 						"media_id":    item.ID,
@@ -345,24 +392,57 @@ func (c *Client) IndexMediaTexts(ctx context.Context, items []MediaText) error {
 	return nil
 }
 
-func (c *Client) mediaIndexed(ctx context.Context, mediaID uint64) (bool, error) {
+func (c *Client) DeleteMediaPoints(ctx context.Context, mediaID uint64) error {
 	qc, err := c.qdrantClient()
 	if err != nil {
-		return false, err
+		return err
+	}
+	_, err = qc.Delete(ctx, &qdrant.DeletePoints{
+		CollectionName: c.cfg.QdrantCollection,
+		Wait:           new(true),
+		Points: &qdrant.PointsSelector{
+			PointsSelectorOneOf: &qdrant.PointsSelector_Filter{
+				Filter: &qdrant.Filter{
+					Must: []*qdrant.Condition{qdrant.NewMatchInt("media_id", int64(mediaID))},
+				},
+			},
+		},
+	})
+	if isNotFound(err) {
+		return nil
+	}
+	return err
+}
+
+func (c *Client) mediaPointCount(ctx context.Context, mediaID uint64) (uint64, error) {
+	qc, err := c.qdrantClient()
+	if err != nil {
+		return 0, err
 	}
 	count, err := qc.Count(ctx, &qdrant.CountPoints{
 		CollectionName: c.cfg.QdrantCollection,
-		Exact:          qdrant.PtrOf(true),
+		Exact:          new(true),
 		Filter: &qdrant.Filter{
 			Must: []*qdrant.Condition{qdrant.NewMatchInt("media_id", int64(mediaID))},
 		},
 	})
 	if err != nil {
-		// Collection may not exist yet.
-		if strings.Contains(err.Error(), "Not found") || strings.Contains(err.Error(), "doesn't exist") {
-			return false, nil
+		if isNotFound(err) {
+			return 0, nil
 		}
-		return false, err
+		return 0, err
 	}
-	return count > 0, nil
+	return count, nil
+}
+
+func isNotFound(err error) bool {
+	if err == nil {
+		return false
+	}
+	if status.Code(err) == codes.NotFound {
+		return true
+	}
+	// Fallback for clients that don't preserve gRPC status codes.
+	msg := strings.ToLower(err.Error())
+	return strings.Contains(msg, "not found") || strings.Contains(msg, "doesn't exist")
 }
